@@ -1,0 +1,6 @@
+# Core — Cloudflare Pages configuration.
+#   npx wrangler pages deploy . --project-name core
+# For Workers static assets use wrangler.workers.toml instead.
+name = "core"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "."

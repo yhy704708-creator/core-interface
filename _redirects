@@ -1,0 +1,16 @@
+# Core — Cloudflare Pages redirects (legacy addresses and aliases)
+
+/app                /apps/                301
+/app/               /apps/                301
+/about-core         /about/               301
+/about              /about/               301
+/updates            /updates/             301
+/privacy-policy     /privacy/             301
+/privacy            /privacy/             301
+/terms              /terms/               301
+/terms-contact      /terms/               301
+/visual             /search/?tab=visual   301
+/visual/            /search/?tab=visual   301
+/search/visual      /search/?tab=visual   301
+/learn              /learn/               301
+/research           /research/            301

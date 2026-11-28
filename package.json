@@ -1,0 +1,10 @@
+{
+  "name": "core-site",
+  "version": "0.1.12",
+  "private": true,
+  "description": "Core — static site package",
+  "scripts": {
+    "build": "echo \"Core ships as static files — nothing to build.\"",
+    "deploy": "npx wrangler pages deploy . --project-name core"
+  }
+}
