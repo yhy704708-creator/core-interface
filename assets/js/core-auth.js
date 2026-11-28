@@ -9,6 +9,18 @@
     'https://core-account.yhy704708.workers.dev/account';
   var AVATAR_FALLBACK = true;
 
+  // The engine (search history and the 8h sync). Nothing calls it yet: visitors
+  // must never touch it, and history is not built. Override with
+  // <html data-core-engine="..."> when the worker moves.
+  var ENGINE_BASE = (
+    document.documentElement.getAttribute('data-core-engine') ||
+    'https://core-engine.yhy878201.workers.dev'
+  ).replace(/\/+$/, '');
+  window.CORE_ENGINE = {
+    base: ENGINE_BASE,
+    url: function (path) { return ENGINE_BASE + path; }
+  };
+
   var T = {
     ar: {
       signIn: 'تسجيل الدخول',
