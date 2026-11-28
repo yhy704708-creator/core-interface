@@ -139,9 +139,6 @@
       'border-radius:12px;border:0;background:none;color:var(--ink);font:inherit;font-size:14.5px;text-decoration:none;',
       'cursor:pointer;text-align:start}',
       '.core-acct-item:hover{background:var(--line)}',
-      '.core-acct-note{position:absolute;top:calc(100% + 10px);inset-inline-end:0;max-width:280px;padding:10px 12px;',
-      'border-radius:12px;border:1px solid var(--line);background:var(--paper,#fff);color:var(--mute);font-size:13px;',
-      'box-shadow:0 12px 30px rgba(11,20,60,.14);z-index:80}',
       '@media (max-width:640px){.core-acct-chip .core-acct-name{display:none}.core-acct-chip{padding:0 6px}}'
     ].join('');
     document.head.appendChild(css);
