@@ -1,2 +1,5 @@
 # core
-Main workspace repo for my Superagent
+
+Main repository for my Superagent workspace.
+
+Everything lives here. Nothing gets pushed anywhere else.
