@@ -1,5 +1,5 @@
 /* Core — sign in state for the header.
-   Talks only to /auth/* on this same origin. The token never reaches this file. */
+   Talks to the engine (see ENGINE_BASE). The Core Account secret never reaches this file. */
 (function () {
   'use strict';
 
@@ -20,6 +20,36 @@
     base: ENGINE_BASE,
     url: function (path) { return ENGINE_BASE + path; }
   };
+
+  // The session token the engine gave us. No cookie: the engine is on another
+  // host, so the browser would drop it. Nothing else is stored.
+  var TOKEN_KEY = 'core.token';
+
+  function tokenGet() {
+    try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  function tokenSet(value) {
+    try {
+      if (value) localStorage.setItem(TOKEN_KEY, value);
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch (e) { /* private mode */ }
+  }
+
+  function call(path, options) {
+    var opts = options || {};
+    var headers = { Accept: 'application/json' };
+    var token = tokenGet();
+    if (token) headers.Authorization = 'Bearer ' + token;
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    return fetch(ENGINE_BASE + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body || undefined,
+      credentials: 'omit',
+      mode: 'cors'
+    });
+  }
 
   var T = {
     ar: {
@@ -65,9 +95,9 @@
     var box = el('span', 'core-acct-av');
     box.style.width = size + 'px';
     box.style.height = size + 'px';
-    if (user && user.picture) {
+    if (user && (user.avatar || user.picture)) {
       var img = document.createElement('img');
-      img.src = user.picture;
+      img.src = user.avatar || user.picture;
       img.alt = '';
       img.referrerPolicy = 'no-referrer';
       img.addEventListener('error', function () {
@@ -117,16 +147,6 @@
     document.head.appendChild(css);
   }
 
-  function notice(wrap, text) {
-    var old = wrap.querySelector('.core-acct-note');
-    if (old) old.remove();
-    var box = el('div', 'core-acct-note', text);
-    wrap.appendChild(box);
-    setTimeout(function () {
-      if (box.parentNode) box.remove();
-    }, 9000);
-  }
-
   function clear(wrap) {
     var chip = wrap.querySelector('.core-acct-chip');
     if (chip) chip.remove();
@@ -162,9 +182,12 @@
       out.disabled = true;
       var first = out.querySelector('span');
       if (first) first.textContent = t('signingOut');
-      fetch('/auth/logout', { method: 'POST', credentials: 'same-origin' })
-        .then(function () { window.location.reload(); })
-        .catch(function () { window.location.reload(); });
+      call('/v1/auth/logout', { method: 'POST' })
+        .catch(function () {})
+        .then(function () {
+          tokenSet('');
+          window.location.reload();
+        });
     });
     menu.appendChild(out);
 
@@ -201,7 +224,12 @@
 
   function startLogin() {
     var next = window.location.pathname + window.location.search;
-    window.location.href = '/auth/start?next=' + encodeURIComponent(next);
+    call('/v1/auth/core-account/start', { method: 'POST', body: JSON.stringify({ next: next }) })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (data && data.url) window.location.href = data.url;
+      })
+      .catch(function () {});
   }
 
   function init() {
@@ -221,11 +249,9 @@
       startLogin();
     });
 
-    var label = button.querySelector('span');
     var current = null;
 
     function repaint() {
-      if (label) label.textContent = t('signIn');
       paint(wrap, button, current);
     }
 
@@ -249,18 +275,19 @@
 
     repaint();
 
-    fetch('/auth/me', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
-      .then(function (res) {
-        if (!res.ok) throw new Error('bad status');
-        return res.json();
-      })
-      .then(function (data) {
-        current = data && data.signed_in && data.user ? data.user : null;
-        repaint();
-      })
-      .catch(function () {
-        notice(wrap, t('failed'));
-      });
+    if (tokenGet()) {
+      call('/v1/me')
+        .then(function (res) {
+          if (res.status === 401) { tokenSet(''); return null; }
+          if (!res.ok) return null;
+          return res.json();
+        })
+        .then(function (data) {
+          current = data && data.user ? data.user : null;
+          repaint();
+        })
+        .catch(function () {});
+    }
 
     new MutationObserver(repaint).observe(document.documentElement, {
       attributes: true,

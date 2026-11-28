@@ -22,6 +22,17 @@ tags in the HTML, which are updated when the domain is settled.
 
 ## Backend
 
-The engine lives in the sibling repo `core-engine`. It is **not wired yet**: this
-interface currently runs entirely on the device, as designed. Sign in and the
-account page come next.
+The engine lives in the sibling repo `core-engine` (Cloudflare Worker, D1 + KV).
+Sign in goes through it, never through this repo:
+
+1. The header asks the engine for a Core Account sign in URL.
+2. Core Account redirects back to `/auth/callback`.
+3. `auth/callback.html` hands the code to the engine, which holds the client
+   secret, and gets a session token back.
+4. The token is kept in `localStorage` (`core.token`). No cookie: the engine is
+   on another host, so the browser would not send one.
+
+The engine host is one constant in `assets/js/core-auth.js` (`ENGINE_BASE`),
+overridable with `<html data-core-engine="...">`.
+
+Visitors never call the engine: with no token the header makes no request at all.
