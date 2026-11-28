@@ -1,5 +1,5 @@
 {
-  "name": "Core — Search, ask and read in one place",
+  "name": "Core",
   "short_name": "Core",
   "description": "Core brings search, Core AI, weather, images, video, audio, Islamic search and a distraction-free reader into one fast workspace.",
   "start_url": "/",
@@ -29,10 +29,16 @@
       "purpose": "any"
     },
     {
-      "src": "/assets/img/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "/assets/img/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/img/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
