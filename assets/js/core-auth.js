@@ -3,7 +3,10 @@
 (function () {
   'use strict';
 
-  var ACCOUNT_URL = 'https://account.core.kz.ci/#/account';
+  // Where "My account" opens. Override with <html data-core-account="...">.
+  var ACCOUNT_URL =
+    document.documentElement.getAttribute('data-core-account') ||
+    'https://core-account.yhy704708.workers.dev/account';
   var AVATAR_FALLBACK = true;
 
   var T = {

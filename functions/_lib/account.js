@@ -5,15 +5,16 @@
 // sees the client secret and never sees the token.
 
 const DEFAULT_BASE = 'https://core-account.yhy704708.workers.dev';
-const DEFAULT_UI = 'https://account.core.kz.ci';
 const DEFAULT_REDIRECT = 'https://core.kz.ci/auth/callback';
 
 export function config(env) {
+  const base = String(env.CORE_ACCOUNT_BASE || DEFAULT_BASE).replace(/\/+$/, '');
   return {
     clientId: String(env.CORE_ACCOUNT_CLIENT_ID || ''),
     clientSecret: String(env.CORE_ACCOUNT_CLIENT_SECRET || ''),
-    base: String(env.CORE_ACCOUNT_BASE || DEFAULT_BASE).replace(/\/+$/, ''),
-    ui: String(env.CORE_ACCOUNT_UI || DEFAULT_UI).replace(/\/+$/, ''),
+    base,
+    authorize: String(env.CORE_ACCOUNT_AUTHORIZE_URL || `${base}/oauth/authorize`).replace(/\/+$/, ''),
+    account: String(env.CORE_ACCOUNT_ACCOUNT_URL || `${base}/account`).replace(/\/+$/, ''),
     redirect: String(env.CORE_REDIRECT_URI || DEFAULT_REDIRECT),
   };
 }
@@ -30,22 +31,26 @@ export function authorizeUrl(env, state) {
     redirect_uri: c.redirect,
     state,
   });
-  return `${c.ui}/#/oauth/authorize?${query.toString()}`;
+  return `${c.authorize}?${query.toString()}`;
 }
 
 export async function exchangeCode(env, code) {
   const c = config(env);
+  const form = new URLSearchParams({
+    client_id: c.clientId,
+    client_secret: c.clientSecret,
+    redirect_uri: c.redirect,
+    code,
+  });
   let res;
   try {
     res = await fetch(`${c.base}/oauth/token`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        client_id: c.clientId,
-        client_secret: c.clientSecret,
-        code,
-        redirect_uri: c.redirect,
-      }),
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Accept: 'application/json',
+      },
+      body: form.toString(),
     });
   } catch {
     return { error: 'network' };
