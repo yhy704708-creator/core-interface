@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /404.html
 
-Sitemap: https://coree.uu.me/sitemap.xml
+Sitemap: https://core.kz.ci/sitemap.xml

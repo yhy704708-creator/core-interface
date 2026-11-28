@@ -4,10 +4,10 @@
 const SITE = Object.freeze({
   name: 'Core',
   tagline: 'Search, ask and read in one place',
-  version: '0.1.12',
+  version: '0.1.13',
   locale: 'en',
   locales: ['en', 'ar'],
-  url: 'https://coree.uu.me',
+  url: 'https://core.kz.ci',
   base: '/',
   themeColor: '#f6f8fd',
   themeColorDark: '#0b1020',
@@ -757,7 +757,7 @@ const CORE_UPDATES = {
   releases: [
     {
       version: '0.1',
-      latestPatch: '0.1.12',
+      latestPatch: '0.1.13',
       date: '2026-11-26',
       title: {
         en: 'Core 0.1',
@@ -11859,7 +11859,7 @@ const Research11 = (() => {
   }
 
   return Object.freeze({
-    version: '0.1.12',
+    version: '0.1.13',
     fields: CORE_SCIENCE_FIELDS,
     tools: CORE_SCIENCE_TOOLS,
     pubTypes: CORE_SCIENCE_PUB_TYPES,
