@@ -1,4 +1,4 @@
-# Core — Cloudflare Pages redirects (legacy addresses and aliases)
+# Core — Cloudflare Pages redirects (legacy addresses and clean route aliases)
 
 /app                /apps/                301
 /app/               /apps/                301
@@ -14,3 +14,9 @@
 /search/visual      /search/?tab=visual   301
 /learn              /learn/               301
 /research           /research/            301
+/account            /account/             301
+/settings           /settings/            301
+/safesearch         /safesearch/          301
+/preferences        /preferences/         301
+/history            /history/             301
+/favorites          /favorites/           301

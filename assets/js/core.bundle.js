@@ -4,9 +4,9 @@
 const SITE = Object.freeze({
   name: 'Core',
   tagline: 'Search, ask and read in one place',
-  version: '0.1.13',
+  version: '0.1.14',
   locale: 'en',
-  locales: ['en', 'ar'],
+  locales: ['en', 'ar', 'fr', 'es', 'de', 'it', 'pt', 'tr', 'ja', 'zh', 'ru', 'hi', 'ur', 'fa', 'id', 'ms', 'bn', 'ko', 'nl', 'pl', 'sv', 'sw'],
   url: 'https://core.kz.ci',
   base: '/',
   themeColor: '#f6f8fd',
@@ -21,8 +21,9 @@ const SITE = Object.freeze({
    keeps the browser history in sync and re-broadcasts the legacy "hashchange"
    event so every existing listener keeps working unchanged. */
 const CoreRoute = (() => {
-  const VIEWS = ['home', 'trace', 'about', 'apps', 'learn', 'updates', 'privacy', 'terms', 'research', 'search', 'ai', 'weather', 'visual', 'read'];
+  const VIEWS = ['home', 'trace', 'about', 'apps', 'learn', 'updates', 'privacy', 'terms', 'research', 'search', 'ai', 'weather', 'visual', 'read', 'account', 'settings', 'safesearch', 'preferences', 'history', 'favorites'];
   const ALIAS = { deep: 'ai', '': 'home', '/': 'home' };
+  const isLocalFile = () => /^(file|content|blob|about):$/i.test(location.protocol) || document.documentElement.hasAttribute('data-core-standalone');
 
   const attr = (document.documentElement.getAttribute('data-core-base') || '/').replace(/\/+$/, '');
   const base = attr === '' ? '' : attr;
@@ -91,6 +92,16 @@ const CoreRoute = (() => {
     const next = normalise(hash);
     if (next === current) return false;
     current = next;
+    if (isLocalFile()) {
+      try {
+        if (replaceMode) history.replaceState(null, '', next);
+        else location.hash = next;
+      } catch (e) {
+        location.hash = next;
+      }
+      emit();
+      return true;
+    }
     const url = pathFor(next);
     lastPath = url;
     try {
@@ -107,6 +118,10 @@ const CoreRoute = (() => {
   function replaceState(hash) {
     const next = normalise(hash);
     current = next;
+    if (isLocalFile()) {
+      try { history.replaceState(null, '', next); } catch (e) { /* ignore */ }
+      return;
+    }
     const url = pathFor(next);
     lastPath = url;
     try { history.replaceState(null, '', url); } catch (e) { /* ignore */ }
@@ -117,21 +132,30 @@ const CoreRoute = (() => {
   function init() {
     const legacy = location.hash || '';
     if (legacy && legacy !== '#') current = normalise(legacy);
+    else if (isLocalFile()) current = '#/';
     else current = hashFor(location.pathname, location.search);
     lastPath = pathFor(current);
-    if (location.hash) {
+    if (location.hash && !isLocalFile()) {
       /* upgrade a legacy "#/view" address to the clean path */
       try { history.replaceState(null, '', lastPath); } catch (e) { /* ignore */ }
     }
   }
 
-  addEventListener('popstate', () => {
-    const next = hashFor(location.pathname, location.search);
+  function onNavChange() {
+    const legacy = location.hash || '';
+    const next = (legacy && legacy !== '#') ? normalise(legacy) : (isLocalFile() ? '#/' : hashFor(location.pathname, location.search));
     if (next === current) return;
     current = next;
-    lastPath = pathFor(current);
+    if (!isLocalFile()) {
+      lastPath = pathFor(current);
+      if (legacy && legacy !== '#') {
+        try { history.replaceState(null, '', lastPath); } catch (e) { /* ignore */ }
+      }
+    }
     emit();
-  });
+  }
+  addEventListener('popstate', onNavChange);
+  addEventListener('hashchange', onNavChange);
 
   init();
 
@@ -152,6 +176,7 @@ const CoreRoute = (() => {
     is: (view) => viewOf(current) === view
   };
 })();
+window.CoreRoute = CoreRoute;
 
 /* Core — page registry.
    One entry per public route. The static build reads this same file to emit the
@@ -273,13 +298,61 @@ const CORE_PAGES = {
       en: 'Read any page in a calm, distraction-free view with a local summary and a word-by-word breakdown.',
       ar: 'اقرأ أي صفحة في عرض هادئ بلا تشتيت مع ملخّص محلي وتحليل كلمة بكلمة.'
     }
+  },
+  account: {
+    path: '/account/',
+    titles: { en: 'Core Account — Core', ar: 'حسابك على Core' },
+    descriptions: {
+      en: 'Manage your Core Account, switch signed-in accounts, and control history, favorites, SafeSearch and preferences.',
+      ar: 'إدارة حسابك على Core والتبديل بين الحسابات والتحكم في سجلّ البحث والعناصر المفضلة والبحث الآمن.'
+    }
+  },
+  settings: {
+    path: '/settings/',
+    titles: { en: 'Search Settings — Core', ar: 'إعدادات البحث — Core' },
+    descriptions: {
+      en: 'Privacy, safety, SafeSearch, dark theme, language and search personalization settings for Core.',
+      ar: 'إعدادات الخصوصية والأمان والبحث الآمن والمظهر الداكن واللغة وتخصيص البحث في Core.'
+    }
+  },
+  safesearch: {
+    path: '/safesearch/',
+    titles: { en: 'SafeSearch — Core', ar: 'البحث الآمن — Core' },
+    descriptions: {
+      en: 'Control how Core SafeSearch filters or blurs explicit content in search results.',
+      ar: 'التحكم في كيفية فلترة المحتوى الفاضح أو تمويهه في نتائج بحث Core.'
+    }
+  },
+  preferences: {
+    path: '/preferences/',
+    titles: { en: 'Language & Region — Core', ar: 'اللغة والمنطقة — Core' },
+    descriptions: {
+      en: 'Choose your Core display language, search results language filter and search region.',
+      ar: 'اختيار لغة العرض وفلتر لغة النتائج ومنطقة البحث في Core.'
+    }
+  },
+  history: {
+    path: '/history/',
+    titles: { en: 'Search History — Core', ar: 'سجلّ البحث — Core' },
+    descriptions: {
+      en: 'Review, search, sync or delete your Core search history.',
+      ar: 'مراجعة سجلّ البحث في Core أو البحث فيه أو مزامنته أو حذفه.'
+    }
+  },
+  favorites: {
+    path: '/favorites/',
+    titles: { en: 'Favorites — Core', ar: 'العناصر المفضلة — Core' },
+    descriptions: {
+      en: 'Access web pages, images, videos, Quran verses and papers saved to your Core Favorites.',
+      ar: 'الوصول إلى الصفحات والصور والفيديوهات والآيات والأبحاث المحفوظة في العناصر المفضلة.'
+    }
   }
 };
 
 /* Core — page metadata helper used by the client after navigation. */
 const CorePage = (() => {
   /* views whose title belongs to the page rather than to a query */
-  const STATIC = ['home', 'about', 'apps', 'updates', 'privacy', 'terms', 'learn', 'research'];
+  const STATIC = ['home', 'about', 'apps', 'updates', 'privacy', 'terms', 'learn', 'research', 'account', 'settings', 'safesearch', 'preferences', 'history', 'favorites'];
   function locale() { return String(document.documentElement.lang || 'en').toLowerCase().split('-')[0]; }
   function pick(obj, fallback) {
     if (!obj) return fallback;
@@ -615,7 +688,7 @@ const ABOUT_FIELDS = [
 const CORE_APPS_CATALOG = {
   available: [
     { id:'ai', name:'Core AI', route:'#/ai',
-      svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.6 4.8 4.2 7.4 9 9-4.8 1.6-7.4 4.2-9 9-1.6-4.8-4.2-7.4-9-9 4.8-1.6 7.4-4.2 9-9Z"/></svg>',
+      svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M35.4 12.6A16.2 16.2 0 0 0 10.2 17" stroke="#1776fa" stroke-width="5.4" stroke-linecap="round"/><path d="M10.2 17A16.2 16.2 0 0 0 13.4 36.2" stroke="#ff9f03" stroke-width="5.4" stroke-linecap="round"/><path d="M13.4 36.2A16.2 16.2 0 0 0 35.4 35.4" stroke="#25b243" stroke-width="5.4" stroke-linecap="round"/><path d="M26 14.5l2.3 5.2 5.2 2.3-5.2 2.3L26 29.5l-2.3-5.2-5.2-2.3 5.2-2.3L26 14.5Z" fill="#e3511a"/><circle cx="36.5" cy="14" r="2.6" fill="#5850ec"/></svg>',
       en:{ desc:'AI-assisted research that reads and summarizes web pages, with summary, deep research, academic, comparison, and fact-checking modes. Supports text uploads and keeps your chats locally on your device.',
            what:'Core AI is Core’s AI research assistant inside the browser.',
            can:'It reads and summarizes web pages, supports five research modes and text file uploads, and lets you search, rename, and delete locally stored chats.',
@@ -624,8 +697,18 @@ const CORE_APPS_CATALOG = {
            what:'Core AI هو مساعد البحث بالذكاء الاصطناعي داخل Core.',
            can:'يقرأ صفحات الويب ويلخّصها، ويدعم خمسة أنماط بحث ورفع الملفات النصية، ويتيح البحث في المحادثات المحفوظة على جهازك وإعادة تسميتها وحذفها.',
            status:'الحالة: متاح الآن.' } },
+    { id:'account', name:'Core Account', nameAr:'حساب Core', route:'#/account',
+      svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9.2 17.5a16.2 16.2 0 0 1 27.9-3.2" stroke="#1776fa" stroke-width="4.6" stroke-linecap="round"/><path d="M8.4 19.2a16.2 16.2 0 0 0 5.4 17.1" stroke="#ff9f03" stroke-width="4.6" stroke-linecap="round"/><path d="M14.8 37.3a16.2 16.2 0 0 0 18.4 0" stroke="#25b243" stroke-width="4.6" stroke-linecap="round"/><path d="M34.2 36.3a16.2 16.2 0 0 0 5.4-17.1" stroke="#e3511a" stroke-width="4.6" stroke-linecap="round"/><circle cx="24" cy="19.5" r="5.6" fill="#1776fa"/><path d="M15.2 33.8c1.7-4.1 5-6.3 8.8-6.3s7.1 2.2 8.8 6.3" stroke="#25b243" stroke-width="4.2" stroke-linecap="round"/></svg>',
+      en:{ desc:'Unified Core Account hub: switch seamlessly between multiple signed-in accounts, manage search history, saved favorites, SafeSearch, language, and search settings.',
+           what:'Core Account is your unified identity and settings hub across Core.',
+           can:'It lets you sign in with multiple Core accounts, switch instantly between them, review or delete search history by time range, access saved favorites, and customize SafeSearch and preferences.',
+           status:'Status: Available now.' },
+      ar:{ desc:'مركز حساب Core الموحّد: التبديل الفوري بين عدة حسابات مسجّلة، وإدارة سجلّ البحث والعناصر المفضلة والبحث الآمن واللغة وإعدادات البحث.',
+           what:'Core Account هو مركز الهوية والإعدادات الموحّد عبر خدمات Core.',
+           can:'يتيح تسجيل الدخول بأكثر من حساب والتبديل الفوري بينها، ومراجعة سجلّ البحث أو حذفه حسب النطاق الزمني، والوصول إلى العناصر المفضلة وتخصيص البحث الآمن.',
+           status:'الحالة: متاح الآن.' } },
     { id:'weather', name:'Core Weather', route:'#/weather',
-      svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+      svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="19" cy="18" r="8.2" fill="#ff9f03"/><path d="M19 6.2v2.6M10.7 9.7l1.8 1.8M7.2 18h2.6M27.3 9.7l-1.8 1.8" stroke="#e3511a" stroke-width="2.8" stroke-linecap="round"/><path d="M16.5 36.5h17a7.5 7.5 0 0 0 .9-14.9 10.2 10.2 0 0 0-19.6-1.9A6.8 6.8 0 0 0 16.5 36.5Z" fill="#1776fa"/><path d="M14 40.5h13" stroke="#25b243" stroke-width="3.6" stroke-linecap="round"/><path d="M31 40.5h4.5" stroke="#ff9f03" stroke-width="3.6" stroke-linecap="round"/></svg>',
       en:{ desc:'Automatic weather for your current location with hourly and multi-day forecasts. Shows current conditions, air quality, and sunrise and sunset times.',
            what:'Core Weather is Core’s weather forecast app.',
            can:'It detects your approximate location automatically and shows hourly and daily forecasts, current conditions, air quality, and sunrise and sunset times.',
@@ -635,7 +718,7 @@ const CORE_APPS_CATALOG = {
            can:'يعرض طقس موقعك الحالي تلقائيًا مع التوقعات الساعية واليومية والظروف الحالية وجودة الهواء والشروق والغروب.',
            status:'الحالة: متاح الآن.' } },
     { id:'track', name:'Core Track', route:'#/trace',
-      svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h3l2.5-7 4 14 3-9 2 2h3.5"/></svg>',
+      svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="16.5" stroke="#1776fa" stroke-width="4" stroke-dasharray="28 78"/><path d="M7 25.5h7.2l4.3-11.5" stroke="#ff9f03" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 14l6.8 20.5 5.2-14.5" stroke="#25b243" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M30.5 20l3.3 5.5H41" stroke="#e3511a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       en:{ desc:'Displays the activity your browser generates inside Core, directly on your own device.',
            what:'Core Track is Core’s local browser activity viewer.',
            can:'It lists requests and activity generated by your browser inside Core right on your device, with options to filter, clear, or export the local log.',
@@ -645,7 +728,7 @@ const CORE_APPS_CATALOG = {
            can:'يعرض الطلبات والنشاط الذي يُنتجه متصفحك داخل Core على جهازك مباشرة مع إمكانية التصفية أو التفريغ أو التصدير المحلي.',
            status:'الحالة: متاح الآن.' } },
     { id:'image', name:'Core Image', route:'#/search?tab=images',
-      svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4.5 17 5-4.5 3.5 3 3-2.5 3.5 3.5"/></svg>',
+      svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M15 8h18a7 7 0 0 1 7 7v8" stroke="#1776fa" stroke-width="4.6" stroke-linecap="round"/><path d="M8 25v-10a7 7 0 0 1 7-7" stroke="#ff9f03" stroke-width="4.6" stroke-linecap="round"/><path d="M8 25v8a7 7 0 0 0 7 7h12" stroke="#25b243" stroke-width="4.6" stroke-linecap="round"/><path d="M40 27v6a7 7 0 0 1-7 7h-6" stroke="#e3511a" stroke-width="4.6" stroke-linecap="round"/><circle cx="18.5" cy="18.5" r="3.6" fill="#ff9f03"/><path d="M12.5 34.5l8.2-8.5 5.6 5.5 4.8-4.6 4.9 7.6H12.5Z" fill="#25b243"/><path d="M24.5 29.8l6.6-6.3 5.4 11H22.2l2.3-4.7Z" fill="#1776fa"/></svg>',
       en:{ desc:'Image search across General, Icons & Symbols, Anime & Cartoon, Wallpapers, People & Portraits, Animals, Nature, Art & Design, and Places.',
            what:'Core Image is Core’s categorized image search service.',
            can:'It searches images across nine visual categories including general photography, icons, anime, wallpapers, portraits, animals, nature, art, and places.',
@@ -655,7 +738,7 @@ const CORE_APPS_CATALOG = {
            can:'تتيح البحث عن الصور في تسعة أقسام تشمل العام والأيقونات والأنمي والخلفيات والبورتريه والحيوانات والطبيعة والفن والتصميم والأماكن.',
            status:'الحالة: متاح الآن.' } },
     { id:'video', name:'Core Video', route:'#/search?tab=videos',
-      svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3V9Z"/></svg>',
+      svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M14 9h20a7 7 0 0 1 7 7v5" stroke="#1776fa" stroke-width="4.6" stroke-linecap="round"/><path d="M7 27V16a7 7 0 0 1 7-7" stroke="#ff9f03" stroke-width="4.6" stroke-linecap="round"/><path d="M7 27v5a7 7 0 0 0 7 7h13" stroke="#25b243" stroke-width="4.6" stroke-linecap="round"/><path d="M41 25v7a7 7 0 0 1-7 7h-7" stroke="#e3511a" stroke-width="4.6" stroke-linecap="round"/><path d="M20.2 17.6c0-1.3 1.4-2.1 2.5-1.4l9.6 6.4c1 .7 1 2.1 0 2.8l-9.6 6.4c-1.1.7-2.5-.1-2.5-1.4V17.6Z" fill="#e3511a"/></svg>',
       en:{ desc:'Video search bringing together results from multiple sources in one place.',
            what:'Core Video is Core’s multi-source video search view.',
            can:'It searches and displays video results from multiple sources inside Core.',
@@ -665,7 +748,7 @@ const CORE_APPS_CATALOG = {
            can:'تبحث عن مقاطع الفيديو وتعرض النتائج من عدة مصادر داخل واجهة Core.',
            status:'الحالة: متاح الآن.' } },
     { id:'audio', name:'Core Audio', route:'#/search?tab=audio',
-      svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 10v4"/></svg>',
+      svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8.5" y="19" width="5.2" height="10" rx="2.6" fill="#ff9f03"/><rect x="16.2" y="12" width="5.2" height="24" rx="2.6" fill="#1776fa"/><rect x="24" y="7.5" width="5.2" height="33" rx="2.6" fill="#25b243"/><rect x="31.8" y="14.5" width="5.2" height="19" rx="2.6" fill="#e3511a"/><circle cx="40.5" cy="24" r="2.6" fill="#5850ec"/></svg>',
       en:{ desc:'An audio library with an Islamic focus: Holy Quran, audiobooks, Tafsir and reflection, Hadith and Seerah, Adhkar and supplications, lectures and sermons, live radio, educational talks, children’s stories, and calm sounds.',
            what:'Core Audio is Core’s Islamic-focused audio library and search.',
            can:'It lets you browse and listen to Quran recitations, audiobooks, Tafsir, Hadith and Seerah, Adhkar, lectures, live radio, educational talks, children’s stories, and calm sounds.',
@@ -675,7 +758,7 @@ const CORE_APPS_CATALOG = {
            can:'تتيح تصفح والاستماع إلى القرآن الكريم والكتب الصوتية والتفسير والحديث والسيرة والأذكار والدروس والخطب والإذاعات المباشرة والمحاضرات وقصص الأطفال والأصوات الهادئة.',
            status:'الحالة: متاح الآن.' } },
     { id:'islam', name:'Core Islamic Search', route:'#/search?tab=islam',
-      svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.2C9.7 4.7 6.8 4.2 4 4.6v13.8c2.8-.4 5.7.1 8 1.6 2.3-1.5 5.2-2 8-1.6V4.6c-2.8-.4-5.7.1-8 1.6Z"/><path d="M12 6.2V20"/></svg>',
+      svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 6.5l4.4 4.1 6-.3-.3 6 4.1 4.4-4.1 4.4.3 6-6-.3L24 35l-4.4-4.1-6 .3.3-6-4.1-4.5 4.1-4.4-.3-6 6 .3L24 6.5Z" stroke="#25b243" stroke-width="3.6" stroke-linejoin="round"/><path d="M27.4 15.8a6.6 6.6 0 1 0 0 10.4 5.4 5.4 0 1 1 0-10.4Z" fill="#ff9f03"/><circle cx="29.4" cy="21" r="1.9" fill="#1776fa"/><path d="M13 40.5h22" stroke="#1776fa" stroke-width="3.8" stroke-linecap="round"/></svg>',
       en:{ desc:'Quick access, Holy Quran, Hadith, Tafsir, Fatwas, Adhkar, and a book library. Religious texts are displayed as they appear in their source with clear source attribution.',
            what:'Core Islamic Search is Core’s dedicated Islamic reference search.',
            can:'It provides quick access to the Holy Quran, Hadith, Tafsir, Fatwas, Adhkar, and an Islamic book library while displaying religious texts directly from their referenced sources.',
@@ -685,7 +768,7 @@ const CORE_APPS_CATALOG = {
            can:'توفر وصولاً سريعًا للقرآن الكريم والأحاديث والتفسير والفتاوى والأذكار والمكتبة، مع عرض النصوص الدينية كما وردت في مصادرها مع ذكر المصدر.',
            status:'الحالة: متاح الآن.' } },
     { id:'read', name:'Core Reader', nameAr:'القراءة (Read)', route:'',
-      svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l4 4v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><path d="M14 4v5h5M8.5 13h7M8.5 17h5"/></svg>',
+      svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M12 8h16l8 8v22a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3Z" stroke="#1776fa" stroke-width="4" stroke-linejoin="round"/><path d="M27 8v9h9" stroke="#ff9f03" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 24h14" stroke="#25b243" stroke-width="3.8" stroke-linecap="round"/><path d="M15.5 31.5h10" stroke="#e3511a" stroke-width="3.8" stroke-linecap="round"/></svg>',
       en:{ desc:'In-app web page reader and local extractive summarizer. Opens automatically when you choose to read a page from Core Search or Core AI (requires a page URL).',
            what:'Core Reader is Core’s built-in page reading view.',
            can:'It fetches the readable text of a chosen public web page and creates a local summary inside Core; it opens from a page link rather than as a standalone blank screen.',
@@ -695,7 +778,7 @@ const CORE_APPS_CATALOG = {
            can:'تجلب النص القابل للقراءة لصفحة ويب عامة تختارها وتنشئ ملخصًا محليًا داخل Core، وتُفتح عبر رابط صفحة من البحث أو Core AI وليس كشاشة فارغة مستقلة.',
            status:'الحالة: متاح الآن (يُفتح عبر روابط الصفحات).' } },
     { id:'research', name:'Research & Science', nameAr:'الأبحاث والعلوم', route:'#/research',
-      svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5.2L5.3 17.5A2.2 2.2 0 0 0 7.2 21h9.6a2.2 2.2 0 0 0 1.9-3.5L14 8.2V3"/><path d="M8.5 14h7"/></svg>',
+      svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><ellipse cx="24" cy="24" rx="17.5" ry="7.6" transform="rotate(-30 24 24)" stroke="#1776fa" stroke-width="3.6"/><ellipse cx="24" cy="24" rx="17.5" ry="7.6" transform="rotate(30 24 24)" stroke="#25b243" stroke-width="3.6"/><path d="M24 6.5v7M24 34.5v7" stroke="#ff9f03" stroke-width="3.8" stroke-linecap="round"/><circle cx="24" cy="24" r="4.5" fill="#e3511a"/></svg>',
       en:{ desc:'Search research papers, scientific studies, datasets, books, researchers, institutions, and discoveries from organized sources.',
            what:'Research & Science is Core’s dedicated scientific search and discovery workspace.',
            can:'It organizes 15 scientific fields, search tools, filters, paper details, and verified academic sources without fabricating metadata or abstracts.',
@@ -707,7 +790,7 @@ const CORE_APPS_CATALOG = {
   ],
   comingSoon: [
     { id:'os', name:'Core OS', status:'plan',
-      svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M8 21h8M12 18v3"/></svg>',
+      svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="7" y="9" width="34" height="23" rx="5" stroke="#1776fa" stroke-width="4"/><path d="M16 39h16" stroke="#25b243" stroke-width="4" stroke-linecap="round"/><path d="M24 32v7" stroke="#ff9f03" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="20.5" r="4" fill="#e3511a"/></svg>',
       en:{ desc:'An operating system planned as part of the Core ecosystem.',
            what:'Core OS is a planned operating system by Core.',
            can:'It is planned for future work and is not yet available to open.',
@@ -717,7 +800,7 @@ const CORE_APPS_CATALOG = {
            can:'لا يزال في مرحلة التخطيط وغير متاح للفتح حاليًا.',
            status:'الحالة: مخطط.' } },
     { id:'maps', name:'Core Maps', status:'plan',
-      svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+      svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 6.5c-7.5 0-13.5 5.9-13.5 13.2 0 9.4 11.2 19.9 12.6 21.2a1.3 1.3 0 0 0 1.8 0c1.4-1.3 12.6-11.8 12.6-21.2C37.5 12.4 31.5 6.5 24 6.5Z" fill="#1776fa"/><path d="M24 6.5c-7.5 0-13.5 5.9-13.5 13.2 0 3.2 1.3 6.6 3.3 9.7L28.6 7.3A13.6 13.6 0 0 0 24 6.5Z" fill="#e3511a"/><path d="M13.8 29.4c3.4 5.2 8.4 10.2 9.3 11.1.5.5 1.3.5 1.8 0 1.1-1 7.1-6.9 10.3-12.9L24 18.5l-10.2 10.9Z" fill="#25b243"/><circle cx="24" cy="19.5" r="5.3" fill="#fff"/><circle cx="24" cy="19.5" r="2.7" fill="#ff9f03"/></svg>',
       en:{ desc:'Maps and places service planned for Core.',
            what:'Core Maps is Core’s planned maps and places service.',
            can:'It is planned to help browse maps and places inside Core and is not yet available.',
@@ -726,18 +809,8 @@ const CORE_APPS_CATALOG = {
            what:'Core Maps هي خدمة الخرائط والأماكن المخطط لها في Core.',
            can:'مخطط لها لاستكشاف الخرائط والأماكن داخل Core وليست متاحة بعد.',
            status:'الحالة: مخطط.' } },
-    { id:'account', name:'Core Account', status:'dev',
-      svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-3.8 3.4-6.2 7.5-6.2s7.5 2.4 7.5 6.2"/></svg>',
-      en:{ desc:'One account designed to work across all Core services.',
-           what:'Core Account is Core’s unified account system currently in development.',
-           can:'It is being built to connect Core services under one account and is not active yet.',
-           status:'Status: In development.' },
-      ar:{ desc:'حساب واحد مصمّم للعمل عبر جميع خدمات Core.',
-           what:'Core Account هو نظام الحساب الموحّد لخدمات Core وهو قيد التطوير.',
-           can:'يجري بناؤه لربط خدمات Core بحساب واحد وليس مفعلاً بعد.',
-           status:'الحالة: قيد التطوير.' } },
     { id:'devcore', name:'DevCore', status:'dev',
-      svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>',
+      svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M17 16 9 24l8 8" stroke="#1776fa" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="m31 16 8 8-8 8" stroke="#25b243" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="m27 12-6 24" stroke="#ff9f03" stroke-width="4.4" stroke-linecap="round"/></svg>',
       en:{ desc:'A developer portal currently in development.',
            what:'DevCore is Core’s developer portal currently in development.',
            can:'It is being built for developers to connect with Core services and is not open yet.',
@@ -800,17 +873,19 @@ const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s)
 /* ===== SETTINGS YOU CAN EDIT ===== */
 const SEARCH_URL = '';   // results page, e.g. 'search.html?q='
 const APPS = [           // url: '' = does nothing yet
-  {n:'Core AI', url:'#/ai', svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M35.6 11.1a17.5 17.5 0 1 0 0 25.7" stroke="url(#coreMarkGradient)" stroke-width="8.2" stroke-linecap="round"/><path d="M34 15c1.3 5.8 3.2 7.7 9 9-5.8 1.3-7.7 3.2-9 9-1.4-5.3-3.4-7.6-9-9 5.6-1.4 7.6-3.7 9-9Z" fill="url(#coreMarkGradient)"/></svg>'},
-  {n:'Core Weather',url:'#/weather',svg:'<img class="wx10icon" src="https://ik.imagekit.io/1lbs7ykk4/core_asset_29_RO1D4p6z5.webp" alt="">'},
-  {n:'Core Trace',url:'#/trace',svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 26h7l4.5-13 7.5 25 5.5-17L34 26h8" fill="none" stroke="#54d6b0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
-  {n:'Core Image',url:'#/search?tab=images',svg:'<img alt="" class="ci11-icon" src="https://ik.imagekit.io/1lbs7ykk4/prism_8fTms_OHj.webp">'},
-  {n:'Core Video',url:'#/search?tab=videos',svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="30" rx="9" fill="url(#catTop)"/><rect x="5" y="9" width="38" height="30" rx="9" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><path d="M20 17.2v13.6a1.2 1.2 0 0 0 1.84 1.02l10.6-6.8a1.2 1.2 0 0 0 0-2.04l-10.6-6.8A1.2 1.2 0 0 0 20 17.2Z" fill="#fff"/><path d="M11 14.5h3M11 33.5h3M34 14.5h3M34 33.5h3" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/></svg>'},
-  {n:'Core Audio',url:'#/search?tab=audio',svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="url(#catTop)"/><circle cx="24" cy="24" r="19" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><path d="M12.5 21v6M18.3 16v16M24 11.5v25M29.7 17v14M35.5 20.5v7" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>'},
-  {n:'Categories',i18n:'cats',url:'#/search?tab=categories',svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6.5 42 15.5 24 24.5 6 15.5Z" fill="url(#catTop)"/><path d="M24 6.5 42 15.5 24 24.5 6 15.5Z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" stroke-linejoin="round"/><path d="m7.5 24.2 16.5 8.3 16.5-8.3" fill="none" stroke="#3b6cf0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="m7.5 32.4 16.5 8.3 16.5-8.3" fill="none" stroke="#b24ff0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity=".78"/></svg>'},
-  {n:'Islamic Search',i18n:'islamic',url:'#/search?tab=islam',svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="11" fill="url(#catTop)"/><rect x="6" y="6" width="36" height="36" rx="11" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><path d="M23.2 13.6C20.1 15.6 16.6 16.3 13 15.9V32.4C16.6 32 20.1 32.7 23.2 34.7Z" fill="#fff"/><path d="M24.8 13.6C27.9 15.6 31.4 16.3 35 15.9V32.4C31.4 32 27.9 32.7 24.8 34.7Z" fill="#fff" fill-opacity=".82"/></svg>'},
-  {n:'Core Drive', url:'', svg:'<svg viewBox="0 0 48 44"><path fill="#fbbc04" d="M17 3h14l15 26H32z"/><path fill="#0f9d58" d="M17 3L2 29l7 12 15-26z"/><path fill="#2f6bff" d="M9 41l7-12h30l-7 12z"/></svg>'},
-  {n:'Core Mail',  url:'', svg:'<svg viewBox="0 0 48 40"><rect width="48" height="36" y="2" rx="5" fill="#1a56e8"/><path d="M5 9l19 14L43 9" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
-  {n:'Core Maps',  url:'', svg:'<svg viewBox="0 0 48 48"><g clip-path="url(#pin)"><rect width="24" height="22" fill="#ea4335"/><rect x="24" width="24" height="22" fill="#4285f4"/><rect y="22" width="24" height="26" fill="#fbbc04"/><rect x="24" y="22" width="24" height="26" fill="#34a853"/></g><circle cx="24" cy="18" r="6.2" fill="#fff"/></svg>'}
+  {n:'Core AI', url:'#/ai', svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M35.4 12.6A16.2 16.2 0 0 0 10.2 17" stroke="#1776fa" stroke-width="5.4" stroke-linecap="round"/><path d="M10.2 17A16.2 16.2 0 0 0 13.4 36.2" stroke="#ff9f03" stroke-width="5.4" stroke-linecap="round"/><path d="M13.4 36.2A16.2 16.2 0 0 0 35.4 35.4" stroke="#25b243" stroke-width="5.4" stroke-linecap="round"/><path d="M26 14.5l2.3 5.2 5.2 2.3-5.2 2.3L26 29.5l-2.3-5.2-5.2-2.3 5.2-2.3L26 14.5Z" fill="#e3511a"/><circle cx="36.5" cy="14" r="2.6" fill="#5850ec"/></svg>'},
+  {n:'Core Account', i18n:'accountApp', url:'#/account', svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9.2 17.5a16.2 16.2 0 0 1 27.9-3.2" stroke="#1776fa" stroke-width="4.6" stroke-linecap="round"/><path d="M8.4 19.2a16.2 16.2 0 0 0 5.4 17.1" stroke="#ff9f03" stroke-width="4.6" stroke-linecap="round"/><path d="M14.8 37.3a16.2 16.2 0 0 0 18.4 0" stroke="#25b243" stroke-width="4.6" stroke-linecap="round"/><path d="M34.2 36.3a16.2 16.2 0 0 0 5.4-17.1" stroke="#e3511a" stroke-width="4.6" stroke-linecap="round"/><circle cx="24" cy="19.5" r="5.6" fill="#1776fa"/><path d="M15.2 33.8c1.7-4.1 5-6.3 8.8-6.3s7.1 2.2 8.8 6.3" stroke="#25b243" stroke-width="4.2" stroke-linecap="round"/></svg>'},
+  {n:'Core Weather', url:'#/weather', svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="19" cy="18" r="8.2" fill="#ff9f03"/><path d="M19 6.2v2.6M10.7 9.7l1.8 1.8M7.2 18h2.6M27.3 9.7l-1.8 1.8" stroke="#e3511a" stroke-width="2.8" stroke-linecap="round"/><path d="M16.5 36.5h17a7.5 7.5 0 0 0 .9-14.9 10.2 10.2 0 0 0-19.6-1.9A6.8 6.8 0 0 0 16.5 36.5Z" fill="#1776fa"/><path d="M14 40.5h13" stroke="#25b243" stroke-width="3.6" stroke-linecap="round"/><path d="M31 40.5h4.5" stroke="#ff9f03" stroke-width="3.6" stroke-linecap="round"/></svg>'},
+  {n:'Core Image', url:'#/search?tab=images', svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M15 8h18a7 7 0 0 1 7 7v8" stroke="#1776fa" stroke-width="4.6" stroke-linecap="round"/><path d="M8 25v-10a7 7 0 0 1 7-7" stroke="#ff9f03" stroke-width="4.6" stroke-linecap="round"/><path d="M8 25v8a7 7 0 0 0 7 7h12" stroke="#25b243" stroke-width="4.6" stroke-linecap="round"/><path d="M40 27v6a7 7 0 0 1-7 7h-6" stroke="#e3511a" stroke-width="4.6" stroke-linecap="round"/><circle cx="18.5" cy="18.5" r="3.6" fill="#ff9f03"/><path d="M12.5 34.5l8.2-8.5 5.6 5.5 4.8-4.6 4.9 7.6H12.5Z" fill="#25b243"/><path d="M24.5 29.8l6.6-6.3 5.4 11H22.2l2.3-4.7Z" fill="#1776fa"/></svg>'},
+  {n:'Core Video', url:'#/search?tab=videos', svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M14 9h20a7 7 0 0 1 7 7v5" stroke="#1776fa" stroke-width="4.6" stroke-linecap="round"/><path d="M7 27V16a7 7 0 0 1 7-7" stroke="#ff9f03" stroke-width="4.6" stroke-linecap="round"/><path d="M7 27v5a7 7 0 0 0 7 7h13" stroke="#25b243" stroke-width="4.6" stroke-linecap="round"/><path d="M41 25v7a7 7 0 0 1-7 7h-7" stroke="#e3511a" stroke-width="4.6" stroke-linecap="round"/><path d="M20.2 17.6c0-1.3 1.4-2.1 2.5-1.4l9.6 6.4c1 .7 1 2.1 0 2.8l-9.6 6.4c-1.1.7-2.5-.1-2.5-1.4V17.6Z" fill="#e3511a"/></svg>'},
+  {n:'Core Audio', url:'#/search?tab=audio', svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8.5" y="19" width="5.2" height="10" rx="2.6" fill="#ff9f03"/><rect x="16.2" y="12" width="5.2" height="24" rx="2.6" fill="#1776fa"/><rect x="24" y="7.5" width="5.2" height="33" rx="2.6" fill="#25b243"/><rect x="31.8" y="14.5" width="5.2" height="19" rx="2.6" fill="#e3511a"/><circle cx="40.5" cy="24" r="2.6" fill="#5850ec"/></svg>'},
+  {n:'Islamic Search', i18n:'islamic', url:'#/search?tab=islam', svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 6.5l4.4 4.1 6-.3-.3 6 4.1 4.4-4.1 4.4.3 6-6-.3L24 35l-4.4-4.1-6 .3.3-6-4.1-4.5 4.1-4.4-.3-6 6 .3L24 6.5Z" stroke="#25b243" stroke-width="3.6" stroke-linejoin="round"/><path d="M27.4 15.8a6.6 6.6 0 1 0 0 10.4 5.4 5.4 0 1 1 0-10.4Z" fill="#ff9f03"/><circle cx="29.4" cy="21" r="1.9" fill="#1776fa"/><path d="M13 40.5h22" stroke="#1776fa" stroke-width="3.8" stroke-linecap="round"/></svg>'},
+  {n:'Categories', i18n:'cats', url:'#/search?tab=categories', svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="7.5" y="7.5" width="14" height="14" rx="4.5" fill="#1776fa"/><rect x="26.5" y="7.5" width="14" height="14" rx="7" fill="#ff9f03"/><rect x="7.5" y="26.5" width="14" height="14" rx="7" fill="#25b243"/><path d="M33.5 26.5l7 7-7 7-7-7 7-7Z" fill="#e3511a"/></svg>'},
+  {n:'Core Trace', url:'#/trace', svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="16.5" stroke="#1776fa" stroke-width="4" stroke-dasharray="28 78"/><path d="M7 25.5h7.2l4.3-11.5" stroke="#ff9f03" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 14l6.8 20.5 5.2-14.5" stroke="#25b243" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M30.5 20l3.3 5.5H41" stroke="#e3511a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  {n:'Research', i18n:'researchApp', url:'#/research', svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><ellipse cx="24" cy="24" rx="17.5" ry="7.6" transform="rotate(-30 24 24)" stroke="#1776fa" stroke-width="3.6"/><ellipse cx="24" cy="24" rx="17.5" ry="7.6" transform="rotate(30 24 24)" stroke="#25b243" stroke-width="3.6"/><path d="M24 6.5v7M24 34.5v7" stroke="#ff9f03" stroke-width="3.8" stroke-linecap="round"/><circle cx="24" cy="24" r="4.5" fill="#e3511a"/></svg>'},
+  {n:'Core Drive', url:'', svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M18.2 8h11.6l11.2 19.5H29.4L18.2 8Z" fill="#ff9f03"/><path d="M18.2 8L7 27.5l5.8 10L24 18 18.2 8Z" fill="#1776fa"/><path d="M12.8 37.5h22.4l5.8-10H18.6l-5.8 10Z" fill="#25b243"/></svg>'},
+  {n:'Core Mail',  url:'', svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 15.5A4.5 4.5 0 0 1 11.5 11h25A4.5 4.5 0 0 1 41 15.5V33a4.5 4.5 0 0 1-4.5 4.5h-25A4.5 4.5 0 0 1 7 33V15.5Z" stroke="#1776fa" stroke-width="4"/><path d="M8.5 13.5L24 25.5l15.5-12" stroke="#e3511a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 35.5l10.5-9" stroke="#25b243" stroke-width="3.8" stroke-linecap="round"/><path d="M39.5 35.5l-10.5-9" stroke="#ff9f03" stroke-width="3.8" stroke-linecap="round"/></svg>'},
+  {n:'Core Maps',  url:'', svg:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 6.5c-7.5 0-13.5 5.9-13.5 13.2 0 9.4 11.2 19.9 12.6 21.2a1.3 1.3 0 0 0 1.8 0c1.4-1.3 12.6-11.8 12.6-21.2C37.5 12.4 31.5 6.5 24 6.5Z" fill="#1776fa"/><path d="M24 6.5c-7.5 0-13.5 5.9-13.5 13.2 0 3.2 1.3 6.6 3.3 9.7L28.6 7.3A13.6 13.6 0 0 0 24 6.5Z" fill="#e3511a"/><path d="M13.8 29.4c3.4 5.2 8.4 10.2 9.3 11.1.5.5 1.3.5 1.8 0 1.1-1 7.1-6.9 10.3-12.9L24 18.5l-10.2 10.9Z" fill="#25b243"/><circle cx="24" cy="19.5" r="5.3" fill="#fff"/><circle cx="24" cy="19.5" r="2.7" fill="#ff9f03"/></svg>'},
 ];
 const PHOTOS = ['wp-aurora_E6HVQMhMGG.jpg', 'wp-dunes_yq-hCfO7J.jpg', 'wp-ocean_A1LFVIwJU8.jpg', 'wp-forest_ZNkcsFEBg9.jpg', 'wp-city_fLA_Mhvjp.jpg', 'wp-fluid_rwDceCIYR.jpg', 'wp-lavender_hOnd96Jlx.jpg', 'wp-nebula_rlRnPln_U.jpg', 'wp-cliffs_rupPUo9QX.jpg', 'wp-autumn_j6TPZb_p2p.jpg']; // Core wallpapers: generated for Core and hosted on the Core CDN (ImageKit); sized per screen through URL transforms.
 const LEGACY_PHOTO_IDS = [10,15,16,28,29,1015,1016,1018,1039,1043]; // Core.0.1.0 stock-photo ids, mapped onto the new set so saved preferences keep working.
@@ -822,7 +897,7 @@ const GRADS = [
 /* Core 11 • searchable locale catalog. Missing unported specialist copy falls back to English. */
 ;
 /* --- modules/app/01-locale.js --- */
-const Locale11=(()=>{const codes=['en','ar','fr','es','de','it','pt','tr','ja','zh'],names=['English','عربي','Français','Español','Deutsch','Italiano','Português','Türkçe','日本語','简体中文'];const table=new Map();for(const line of `Search|بحث|Rechercher|Buscar|Suchen|Cerca|Pesquisar|Ara|検索|搜索
+const Locale11=(()=>{const codes=['en','ar','fr','es','de','it','pt','tr','ja','zh','ru','hi','ur','fa','id','ms','bn','ko','nl','pl','sv','sw'],names=['English','العربية','Français','Español','Deutsch','Italiano','Português','Türkçe','日本語','简体中文','Русский','हिन्दी','اردو','فارسی','Bahasa Indonesia','Bahasa Melayu','বাংলা','한국어','Nederlands','Polski','Svenska','Kiswahili'];const table=new Map();for(const line of `Search|بحث|Rechercher|Buscar|Suchen|Cerca|Pesquisar|Ara|検索|搜索
 Search across Core…|ابحث في كور…|Rechercher dans Core…|Buscar en Core…|Core durchsuchen…|Cerca in Core…|Pesquisar no Core…|Core’da ara…|Core で検索…|在 Core 中搜索…
 Search images…|ابحث عن صور…|Rechercher des images…|Buscar imágenes…|Bilder suchen…|Cerca immagini…|Pesquisar imagens…|Görsel ara…|画像を検索…|搜索图片…
 Images|صور|Images|Imágenes|Bilder|Immagini|Imagens|Görseller|画像|图片
@@ -927,10 +1002,35 @@ All categories|كل الأقسام|Toutes les catégories|Todas las categorías|
 Explore categories|تصفّح الأقسام|Explorer les catégories|Explorar categorías|Kategorien entdecken|Esplora le categorie|Explorar categorias|Kategorileri keşfet|カテゴリーを見る|浏览分类`.split('\n')){const parts=line.split('|');table.set(parts[0],parts)}function tr(s,c=lang){return table.get(s)?.[codes.indexOf(c)]||s||''}function detect(q,ui=lang){q=String(q||'');if(/[\u0600-\u06ff]/.test(q))return 'ar';if(/[\u3040-\u30ff]/.test(q))return 'ja';if(/[\u3400-\u9fff]/.test(q))return ui==='ja'?'ja':'zh';if(/\b(?:fotos de|imágenes|imágenes de|precio del)\b/i.test(q))return 'es';if(/\b(?:photos de|images de|château|météo)\b/i.test(q))return 'fr';if(/\b(?:bilder von|fotos von|wetter)\b/i.test(q))return 'de';if(/\b(?:immagini di|foto di)\b/i.test(q))return 'it';if(/imagens de|fotografias de/i.test(q))return 'pt';if(/fotoğraflar|resimleri|görsel/i.test(q))return 'tr';if(/\b(?:photos? of|images? of|pictures? of|what is|where is|who is|weather|the|price of)\b/i.test(q))return 'en';return ['ar','ja','zh'].includes(ui)?'en':codes.includes(ui)?ui:'en'}return {codes,names,tr,detect}})();const X11=(s)=>Locale11.tr(s);const L11=(ar,en)=>lang==='ar'?ar:en;
 
 const LANGS=Locale11.codes.map((c,i)=>({c,n:Locale11.names[i]}));
-const MORE_SVG = '<svg viewBox="0 0 48 48"><rect x="7" y="7" width="17" height="17" rx="5" fill="#3b6cf0"/><rect x="26" y="7" width="15" height="17" rx="5" fill="#b24ff0"/><rect x="7" y="26" width="17" height="15" rx="5" fill="#19b6a6"/><rect x="26" y="26" width="15" height="15" rx="5" fill="#ff8a3d"/></svg>';
+const MORE_SVG = '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="15.5" cy="15.5" r="5.5" fill="#1776fa"/><circle cx="32.5" cy="15.5" r="5.5" fill="#ff9f03"/><circle cx="15.5" cy="32.5" r="5.5" fill="#25b243"/><circle cx="32.5" cy="32.5" r="5.5" fill="#e3511a"/></svg>';
 ;
 /* --- modules/app/02-i18n.js --- */
 for(const c of Locale11.codes)if(!T[c])T[c]=Object.fromEntries(Object.entries(T.en).map(([k,v])=>[k,Locale11.tr(v,c)]));
+const EXTRA_LOCALE_PATCH = {
+  en:{accountApp:'Account',researchApp:'Research',trSafeHidden:'SafeSearch filtered explicit results'},
+  ar:{accountApp:'الحساب',researchApp:'الأبحاث',trSafeHidden:'أخفى البحث الآمن محتوى حساسًا'},
+  fr:{accountApp:'Compte',researchApp:'Recherche',sign:'Connexion',ph:'Rechercher dans Core ou saisir une URL',apps:'Applications',about:'À propos de Core',more:'Plus',recent:'Récents',trending:'Tendances',sugg:'Suggestions',noRecent:'Aucune recherche récente',remove:'Retirer',cats:'Catégories',islamic:'Recherche islamique'},
+  es:{accountApp:'Cuenta',researchApp:'Investigación',sign:'Iniciar sesión',ph:'Buscar en Core o escribir una URL',apps:'Aplicaciones',about:'Sobre Core',more:'Más',recent:'Recientes',trending:'Tendencias',sugg:'Sugerencias',noRecent:'Sin búsquedas recientes',remove:'Quitar',cats:'Categorías',islamic:'Búsqueda islámica'},
+  de:{accountApp:'Konto',researchApp:'Forschung',sign:'Anmelden',ph:'In Core suchen oder URL eingeben',apps:'Apps',about:'Über Core',more:'Mehr',recent:'Zuletzt gesucht',trending:'Trends',sugg:'Vorschläge',noRecent:'Keine letzten Suchen',remove:'Entfernen',cats:'Kategorien',islamic:'Islamische Suche'},
+  it:{accountApp:'Account',researchApp:'Ricerca',sign:'Accedi',ph:'Cerca in Core o digita un URL',apps:'App',about:'Info su Core',more:'Altro',recent:'Recenti',trending:'Tendenze',sugg:'Suggerimenti',noRecent:'Nessuna ricerca recente',remove:'Rimuovi',cats:'Categorie',islamic:'Ricerca islamica'},
+  pt:{accountApp:'Conta',researchApp:'Pesquisa',sign:'Entrar',ph:'Pesquisar no Core ou digitar um URL',apps:'Apps',about:'Sobre o Core',more:'Mais',recent:'Recentes',trending:'Em alta',sugg:'Sugestões',noRecent:'Sem pesquisas recentes',remove:'Remover',cats:'Categorias',islamic:'Pesquisa islâmica'},
+  tr:{accountApp:'Hesap',researchApp:'Araştırma',sign:'Oturum aç',ph:'Core’da arayın veya URL yazın',apps:'Uygulamalar',about:'Core Hakkında',more:'Daha fazla',recent:'Son aramalar',trending:'Popüler',sugg:'Öneriler',noRecent:'Son arama yok',remove:'Kaldır',cats:'Kategoriler',islamic:'İslami Arama'},
+  ja:{accountApp:'アカウント',researchApp:'学術研究',sign:'ログイン',ph:'Core で検索または URL を入力',apps:'アプリ',about:'Core について',more:'その他',recent:'最近の検索',trending:'トレンド',sugg:'検索候補',noRecent:'最近の検索はありません',remove:'削除',cats:'カテゴリー',islamic:'イスラム検索'},
+  zh:{accountApp:'账户',researchApp:'学术研究',sign:'登录',ph:'在 Core 中搜索或输入网址',apps:'应用',about:'关于 Core',more:'更多',recent:'最近搜索',trending:'热门搜索',sugg:'搜索建议',noRecent:'暂无最近搜索',remove:'移除',cats:'分类',islamic:'伊斯兰搜索'},
+  ru:{accountApp:'Аккаунт',researchApp:'Наука',sign:'Войти',ph:'Ищите в Core или введите адрес',apps:'Приложения',about:'О Core',more:'Ещё',recent:'Недавние',trending:'Популярное',sugg:'Подсказки',noRecent:'Нет недавних запросов',remove:'Удалить',cats:'Категории',islamic:'Исламский поиск'},
+  hi:{accountApp:'खाता',researchApp:'शोध',sign:'साइन इन',ph:'Core में खोजें या URL लिखें',apps:'ऐप्स',about:'Core के बारे में',more:'अधिक',recent:'हाल की खोजें',trending:'ट्रेंडिंग',sugg:'सुझाव',noRecent:'कोई हालिया खोज नहीं',remove:'हटाएँ',cats:'श्रेणियाँ',islamic:'इस्लामी खोज'},
+  ur:{accountApp:'اکاؤنٹ',researchApp:'تحقیق',sign:'سائن ان',ph:'کور میں تلاش کریں یا لنک لکھیں',apps:'ایپس',about:'کور کے بارے میں',more:'مزید',recent:'حالیہ تلاش',trending:'مقبول تلاش',sugg:'تجاویز',noRecent:'کوئی حالیہ تلاش نہیں',remove:'ہٹائیں',cats:'زمرے',islamic:'اسلامی تلاش'},
+  fa:{accountApp:'حساب کاربری',researchApp:'پژوهش',sign:'ورود',ph:'جستجو در Core یا وارد کردن نشانی',apps:'برنامه‌ها',about:'درباره Core',more:'بیشتر',recent:'جستجوهای اخیر',trending:'پرطرفدار',sugg:'پیشنهادها',noRecent:'جستجوی اخیری وجود ندارد',remove:'حذف',cats:'دسته‌بندی‌ها',islamic:'جستجوی اسلامی'},
+  id:{accountApp:'Akun',researchApp:'Riset',sign:'Masuk',ph:'Telusuri di Core atau ketik URL',apps:'Aplikasi',about:'Tentang Core',more:'Lainnya',recent:'Terkini',trending:'Populer',sugg:'Saran',noRecent:'Belum ada pencarian terkini',remove:'Hapus',cats:'Kategori',islamic:'Pencarian Islami'},
+  ms:{accountApp:'Akaun',researchApp:'Penyelidikan',sign:'Log masuk',ph:'Cari di Core atau taip URL',apps:'Aplikasi',about:'Tentang Core',more:'Lagi',recent:'Terkini',trending:'Sohor kini',sugg:'Cadangan',noRecent:'Tiada carian terkini',remove:'Buang',cats:'Kategori',islamic:'Carian Islam'},
+  bn:{accountApp:'অ্যাকাউন্ট',researchApp:'গবেষণা',sign:'সাইন ইন',ph:'Core-এ খুঁজুন বা URL লিখুন',apps:'অ্যাপস',about:'Core সম্পর্কে',more:'আরও',recent:'সাম্প্রতিক',trending:'ট্রেন্ডিং',sugg:'পরামর্শ',noRecent:'সাম্প্রতিক কোনো অনুসন্ধান নেই',remove:'সরান',cats:'বিভাগ',islamic:'ইসলামিক অনুসন্ধান'},
+  ko:{accountApp:'계정',researchApp:'학술 연구',sign:'로그인',ph:'Core에서 검색하거나 URL 입력',apps:'앱',about:'Core 소개',more:'더보기',recent:'최근 검색어',trending:'인기 검색어',sugg:'추천 검색어',noRecent:'최근 검색 내역 없음',remove:'삭제',cats:'카테고리',islamic:'이슬람 검색'},
+  nl:{accountApp:'Account',researchApp:'Onderzoek',sign:'Inloggen',ph:'Zoek in Core of typ een URL',apps:'Apps',about:'Over Core',more:'Meer',recent:'Recent',trending:'Trending',sugg:'Suggesties',noRecent:'Geen recente zoekopdrachten',remove:'Verwijderen',cats:'Categorieën',islamic:'Islamitisch zoeken'},
+  pl:{accountApp:'Konto',researchApp:'Badania',sign:'Zaloguj się',ph:'Szukaj w Core lub wpisz adres URL',apps:'Aplikacje',about:'O Core',more:'Więcej',recent:'Ostatnie',trending:'Popularne',sugg:'Podpowiedzi',noRecent:'Brak ostatnich wyszukiwań',remove:'Usuń',cats:'Kategorie',islamic:'Wyszukiwarka islamska'},
+  sv:{accountApp:'Konto',researchApp:'Forskning',sign:'Logga in',ph:'Sök på Core eller ange en webbadress',apps:'Appar',about:'Om Core',more:'Mer',recent:'Senaste',trending:'Trendar',sugg:'Förslag',noRecent:'Inga senaste sökningar',remove:'Ta bort',cats:'Kategorier',islamic:'Islamisk sökning'},
+  sw:{accountApp:'Akaunti',researchApp:'Utafiti',sign:'Ingia',ph:'Tafuta kwenye Core au andika URL',apps:'Programu',about:'Kuhusu Core',more:'Zaidi',recent:'Za hivi karibuni',trending:'Zinazovuma',sugg:'Mapendekezo',noRecent:'Hakuna utafutaji wa hivi karibuni',remove:'Ondoa',cats:'Makundi',islamic:'Utafutaji wa Kiislamu'}
+};
+for(const [c,patch] of Object.entries(EXTRA_LOCALE_PATCH)){if(!T[c])T[c]=Object.assign({},T.en);Object.assign(T[c],patch);}
 ;
 /* --- modules/app/03-pages.js --- */
 function renderAboutFields(){
@@ -1099,7 +1199,7 @@ const moreEl = () => { const e=document.createElement('button'); e.className='ap
    Counts and timestamps live in localStorage only. The dock shows the first 7 working apps + More on desktop and 4 + More on phones (stylesheet). */
 const USE_KEY='core:apps:usage:v2';
 const appUsage=()=>{try{const v2=JSON.parse(store.get(USE_KEY,'null'));if(v2&&typeof v2==='object')return v2;const v1=JSON.parse(store.get('core:apps:usage:v1','{}'))||{};const out={};for(const [k,n] of Object.entries(v1))out[k]={n:Number(n)||0,t:0};return out}catch(e){return {}}};
-function orderedApps(){const u=appUsage();return APPS.map((a,i)=>{const r=a.url&&u[a.url]&&typeof u[a.url]==='object'?u[a.url]:{};return {a,i,n:Number(r.n)||0,t:Number(r.t)||0}}).sort((x,y)=>y.n-x.n||y.t-x.t||x.i-y.i).map(x=>x.a)}
+function orderedApps(){if(window.CoreUserPrefs&&!window.CoreUserPrefs.get('smartDockOrder'))return APPS.slice();const u=appUsage();return APPS.map((a,i)=>{const r=a.url&&u[a.url]&&typeof u[a.url]==='object'?u[a.url]:{};return {a,i,n:Number(r.n)||0,t:Number(r.t)||0}}).sort((x,y)=>y.n-x.n||y.t-x.t||x.i-y.i).map(x=>x.a)}
 const DOCK_LAYOUT = Object.freeze({ desktopApps: 8, desktopRow1: 5, desktopRow2: 4, desktopTotal: 9, mobileApps: 3, mobileTotal: 4, mobileBreakpointPx: 720 });
 const DOCK_MAX = DOCK_LAYOUT.desktopApps;
 const isMobileDock = () => typeof matchMedia === 'function' && matchMedia(`(max-width:${DOCK_LAYOUT.mobileBreakpointPx}px)`).matches;
@@ -1112,10 +1212,12 @@ document.addEventListener('click',e=>{const a=e.target.closest('#dock .app[href]
 /* ===== language (layout never flips; only text changes) ===== */
 ;
 /* --- modules/app/06-language.js --- */
+const RTL_LANGS=new Set(['ar','ur','fa']);
+const isRtlLang=(c=lang)=>RTL_LANGS.has(c);
 let lang=store.get('lang',String(navigator.language||'en').toLowerCase().split('-')[0]);if(!Locale11.codes.includes(lang))lang='en';
 function applyLang(){
-  const t=T[lang]; document.documentElement.lang=lang;
-  $$('[data-i]').forEach(e=>e.textContent=t[e.dataset.i]);
+  const t=T[lang]||T.en; document.documentElement.lang=lang;
+  $$('[data-i]').forEach(e=>{if(e.dataset.coreAvatarActive==='1')return;if(t[e.dataset.i]!==undefined)e.textContent=t[e.dataset.i];});
   $('#q').placeholder=$('#lq').placeholder=t.ph;
   const labels=lang==='ar'?{q:'بحث',deepBtn:'Core AI · البحث العميق',imgBtn:'رفع صورة',micBtn:'البحث الصوتي',goBtn:'بحث'}:{q:'Search',deepBtn:'Core AI · Deep search',imgBtn:'Upload image',micBtn:'Voice search',goBtn:'Search'};
   if(0)$('#home-directory').innerHTML=AtlasUI.I('layers')+'<span>'+esc(Hub.L('التصنيفات','Categories'))+'</span>';Aids10.labels();Region10.update();for(const [k,v] of Object.entries(labels)){const el=document.getElementById(k);el.setAttribute('aria-label',v);if(el.tagName==='BUTTON')el.title=v}CoreAI.changeLanguage();
@@ -1127,29 +1229,30 @@ function applyLang(){
   if(typeof Trace11!=='undefined'&&typeof Trace11.route==='function')Trace11.route();
   if(typeof Research11!=='undefined'&&typeof Research11.rerender==='function')Research11.rerender();
   if(typeof refresh==='function'&&typeof sm!=='undefined'&&sm) refresh();
+  const lmore=$('#lmenu [data-open-lang-prefs]');if(lmore)lmore.textContent=isRtlLang()?'كل اللغات والمنطقة (22)…':'All languages & region (22)…';
   if(typeof CorePage!=='undefined'&&CorePage.syncTitle)CorePage.syncTitle();
+  window.dispatchEvent(new CustomEvent('core-lang-change',{detail:{lang,rtl:isRtlLang()}}));
 }
 LANGS.forEach(l=>{ const b=document.createElement('button'); b.dataset.c=l.c; b.innerHTML=`<span>${l.n}</span><span>✓</span>`;
-  b.onclick=()=>{lang=l.c;store.set('lang',lang);store.set('core:lang:manual','1');applyLang();$('#lmenu').classList.remove('open')}; $('#lmenu').append(b); });
+  b.onclick=()=>{lang=l.c;store.set('lang',lang);store.set('core:lang:manual','1');applyLang();route();$('#lmenu').classList.remove('open')}; $('#lmenu').append(b); });
+(()=>{const m=document.createElement('button');m.type='button';m.className='lmenu-more';m.dataset.openLangPrefs='1';m.textContent=isRtlLang()?'كل اللغات والمنطقة (22)…':'All languages & region (22)…';m.onclick=()=>{ $('#lmenu').classList.remove('open'); CoreRoute.hash='#/preferences'; }; $('#lmenu').append(m);})();
+window.CoreLang=Object.freeze({get:()=>lang,set:c=>{if(!Locale11.codes.includes(c))return false;lang=c;store.set('lang',lang);store.set('core:lang:manual','1');applyLang();route();return true;},list:()=>LANGS.slice(),isRtl:()=>isRtlLang()});
 $('#langBtn').onclick=e=>{e.stopPropagation();const o=$('#lmenu').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{ if(!e.target.closest('.lw')) $('#lmenu').classList.remove('open'); });
 
 /* ===== search mode ===== */
 const TREND = {en:['AI news today','Weather this week','Football scores','New phones 2026','Best laptops','Stock market today'],
                ar:['أخبار الذكاء الاصطناعي','حالة الطقس','نتائج المباريات','أسعار الذهب اليوم','أفضل الهواتف','أسعار الدولار']};
-Object.assign(TREND,{fr:['Actualités de l’IA','Météo cette semaine','Résultats sportifs','Photos de la nature'],es:['Noticias de IA','Tiempo de esta semana','Resultados de fútbol','Fotos de la naturaleza'],de:['KI-Nachrichten','Wetter diese Woche','Fußballergebnisse','Bilder der Natur'],it:['Notizie di IA','Meteo della settimana','Risultati di calcio','Immagini della natura'],pt:['Notícias de IA','Clima da semana','Resultados de futebol','Fotos da natureza'],tr:['Yapay zekâ haberleri','Haftalık hava durumu','Futbol sonuçları','Doğa fotoğrafları'],ja:['AI ニュース','今週の天気','サッカーの結果','自然の写真'],zh:['人工智能新闻','本周天气','足球比分','自然风景图片']});
+Object.assign(TREND,{fr:['Actualités de l’IA','Météo cette semaine','Résultats sportifs','Photos de la nature'],es:['Noticias de IA','Tiempo de esta semana','Resultados de fútbol','Fotos de la naturaleza'],de:['KI-Nachrichten','Wetter diese Woche','Fußballergebnisse','Bilder der Natur'],it:['Notizie di IA','Meteo della settimana','Risultati di calcio','Immagini della natura'],pt:['Notícias de IA','Clima da semana','Resultados de futebol','Fotos da natureza'],tr:['Yapay zekâ haberleri','Haftalık hava durumu','Futbol sonuçları','Doğa fotoğrafları'],ja:['AI ニュース','今週の天気','サッカーの結果','自然の写真'],zh:['人工智能新闻','本周天气','足球比分','自然风景图片'],ru:['Новости ИИ','Погода на неделю','Футбол сегодня','Космос и наука'],hi:['एआई समाचार','इस सप्ताह का मौसम','क्रिकेट स्कोर','अंतरिक्ष विज्ञान'],ur:['مصنوعی ذہانت کی خبریں','ہفتے کا موسم','کھیلوں کے نتائج','خلائی سائنس'],fa:['اخبار هوش مصنوعی','وضعیت آب‌وهوا','نتایج فوتبال','فناوری روز'],id:['Berita AI hari ini','Prakiraan cuaca','Skor sepak bola','Teknologi terbaru'],ms:['Berita AI hari ini','Cuaca minggu ini','Keputusan bola sepak','Teknologi baharu'],bn:['এআই সংবাদ','সপ্তাহের আবহাওয়া','ফুটবল ফলাফল','বিজ্ঞান ও প্রযুক্তি'],ko:['오늘의 AI 뉴스','이번 주 날씨','축구 경기 결과','우주 과학'],nl:['AI-nieuws vandaag','Weer deze week','Voetbaluitslagen','Natuurfotografie'],pl:['Wiadomości AI','Pogoda w tym tygodniu','Wyniki meczów','Nauka i technika'],sv:['AI-nyheter idag','Vädret i veckan','Fotbollsresultat','Teknik och vetenskap'],sw:['Habari za AI leo','Hali ya hewa wiki hii','Matokeo ya soka','Sayansi na teknolojia']});
 ;
 /* --- modules/app/07-home-search.js --- */
 const input=$('#q'), panel=$('#panel'), pMain=$('#pMain'), pSide=$('#pSide');
-/* ===== CORE SAFE SEARCH & LOCAL SEARCH HISTORY (CORE 0.1.10) ===== */
+/* ===== CORE USER PREFS, 3-MODE SAFESEARCH, PER-ACCOUNT HISTORY (8H SYNC) & FAVORITES ===== */
 const CORE_SENSITIVE_QUERY_PATTERNS = Object.freeze([
-  // Explicit English & numeric adult terms (word-boundary safe so innocent words like Essex/Sussex/sextant pass)
   /(?:^|[\s\-_/|.,!?()\[\]"'])(?:sex|sexy|sexual|porn|porno|pornography|pornhub|xvideos|xnxx|xhamster|redtube|youporn|brazzers|chaturbate|onlyfans|hentai|nsfw|erotica|nude|nudes|naked|boobs|tits|pussy|dick|cock|milf|blowjob|handjob|cumshot|fap|masturbat\w*|stripper|escort)(?=$|[\s\-_/|.,!?()\[\]"'])/i,
   /(?:^|[\s\-_/|.,!?()\[\]"'])(?:xxx|xxxx|18\s*\+|\+\s*18|r\s*18|18\s*plus|plus\s*18|adult\s+video|adult\s+site|adult\s+content)(?=$|[\s\-_/|.,!?()\[\]"'])/i,
-  // Obfuscated spaced/dotted variants (e.g. s.e.x, s e x, p.o.r.n, x.x.x)
   /(?:^|[\s\-_/|,!?()])(?:s[\s._\-*]+e[\s._\-*]+x|p[\s._\-*]+o[\s._\-*]+r[\s._\-*]+n|x[\s._\-*]+x[\s._\-*]+x|n[\s._\-*]+s[\s._\-*]+f[\s._\-*]+w)(?=$|[\s\-_/|,!?()])/i,
-  // Explicit Arabic adult terms (normalized: alef/teh-marbuta/yaa/diacritics stripped before matching)
-  /(?:^|[\s\-_/|.,!?()\[\]"'،؟])(?:سكس|بورن|بورنو|اباحي|اباحيه|اباحيات|افلام\s+اباحيه|افلام\s+سكس|مقاطع\s+سكس|مقاطع\s+اباحيه|نيك|شرموطه|عاهره|دعاره|زنا\s+محارم|عريان|عرايا|بزاز|كس|زب|طيز|مثليه\s+جنسيه|مواقع\s+اباحيه|فيديو\s+سكس|صور\s+سكس|صور\s+اباحيه|للكبار\s+فقط|فوق\s+18)(?=$|[\s\-_/|.,!?()\[\]"'،؟])/i
+  /(?:^|[\s\-_/|.,!?()\[\]"'،؟])(?:سكس|سيكس|بورن|بورنو|اباحي|اباحيه|اباحيات|افلام\s+اباحيه|افلام\s+سكس|مقاطع\s+سكس|مقاطع\s+اباحيه|نيك|شرموطه|عاهره|دعاره|زنا\s+محارم|عريان|عرايا|بزاز|كس|زب|طيز|مثليه\s+جنسيه|مواقع\s+اباحيه|فيديو\s+سكس|صور\s+سكس|صور\s+اباحيه|للكبار\s+فقط|فوق\s+18)(?=$|[\s\-_/|.,!?()\[\]"'،؟])/i
 ]);
 
 function normalizeSensitiveText(raw){
@@ -1172,21 +1275,101 @@ function isSensitiveQuery(query){
   return false;
 }
 
-const CoreSafeSearch = (() => {
-  const SAFE_KEY = 'core:safemode:v1';
-  let sessionHiddenCount = 0;
+const getActiveAccountScope = () => {
+  const id = String(store.get('core.activeAccountId', '') || '').trim();
+  return id || 'guest';
+};
 
-  function isSafeMode(){
-    const saved = store.get(SAFE_KEY, '1');
-    return saved !== '0' && saved !== 'false';
+const CoreUserPrefs = (() => {
+  const KEY = 'core:user:prefs:v2';
+  const DEFAULTS = {
+    themeMode: '',              // 'system' | 'dark' | 'light'
+    personalizeSearch: true,    // Personalize suggestions & regional context
+    trendingAutocomplete: true, // Show trending searches & live autocomplete
+    videoAutoplay: 'on',        // 'on' | 'wifi' | 'off'
+    resultsLang: 'auto',        // 'auto' or locale code
+    smartDockOrder: true        // Reorder app dock by usage
+  };
+  function readAll(){
+    try{
+      const p = JSON.parse(store.get(KEY, '{}') || '{}');
+      return Object.assign({}, DEFAULTS, p && typeof p === 'object' ? p : {});
+    }catch{ return Object.assign({}, DEFAULTS); }
   }
-  function setSafeMode(enabled){
-    const val = Boolean(enabled);
-    store.set(SAFE_KEY, val ? '1' : '0');
+  function writeAll(next){
+    store.set(KEY, JSON.stringify(next));
+    window.dispatchEvent(new CustomEvent('core-prefs-change', { detail: next }));
+  }
+  function get(k){
+    const all = readAll();
+    if(k === 'themeMode'){
+      if(all.themeMode === 'system' || all.themeMode === 'dark' || all.themeMode === 'light') return all.themeMode;
+      const legacy = store.get('theme', '');
+      return (legacy === 'dark' || legacy === 'light') ? legacy : 'light';
+    }
+    return all[k];
+  }
+  function set(k, val){
+    const all = readAll();
+    all[k] = val;
+    writeAll(all);
+    if(k === 'themeMode'){
+      const sysDark = matchMedia('(prefers-color-scheme: dark)').matches;
+      const resolved = val === 'system' ? (sysDark ? 'dark' : 'light') : (val === 'dark' ? 'dark' : 'light');
+      store.set('theme', resolved);
+      if(typeof theme !== 'undefined') theme = resolved;
+      if(typeof applyBg === 'function') applyBg();
+    }
+    if((k === 'trendingAutocomplete' || k === 'personalizeSearch') && typeof refresh === 'function' && sm){
+      refresh();
+    }
+    if(k === 'smartDockOrder' && typeof renderApps === 'function') renderApps(true);
     return val;
   }
+  function shouldAutoplayVideo(){
+    const m = get('videoAutoplay');
+    if(m === 'off') return false;
+    if(m === 'wifi'){
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if(conn && (conn.saveData || /^(slow-2g|2g|3g|cellular)$/i.test(conn.type || conn.effectiveType || ''))) return false;
+    }
+    return true;
+  }
+  return Object.freeze({ get, set, getAll: readAll, shouldAutoplayVideo });
+})();
+
+const CoreSafeSearch = (() => {
+  const MODE_KEY = 'core:safesearch:mode:v2';
+  const SAFE_KEY = 'core:safemode:v1';
+  const VALID = new Set(['filter', 'blur', 'off']);
+  let sessionHiddenCount = 0;
+
+  function getMode(){
+    const saved = store.get(MODE_KEY, '');
+    if(VALID.has(saved)) return saved;
+    const legacy = store.get(SAFE_KEY, '1');
+    return (legacy === '0' || legacy === 'false') ? 'off' : 'filter';
+  }
+  function syncDom(mode){
+    if(document.body) document.body.dataset.safesearch = mode;
+    document.documentElement.dataset.safesearch = mode;
+  }
+  function setMode(next){
+    const mode = VALID.has(next) ? next : 'filter';
+    store.set(MODE_KEY, mode);
+    store.set(SAFE_KEY, mode === 'off' ? '0' : '1');
+    syncDom(mode);
+    window.dispatchEvent(new CustomEvent('core-safesearch-change', { detail: { mode } }));
+    return mode;
+  }
+  function isSafeMode(){ return getMode() === 'filter'; }
+  function isBlurMode(){ return getMode() === 'blur'; }
+  function isBlockedQuery(q){ return getMode() === 'filter' && isSensitiveQuery(q); }
+  function setSafeMode(enabled){ return setMode(enabled ? 'filter' : 'off'); }
+
   function filterQueries(list){
-    return (Array.isArray(list) ? list : []).filter(q => typeof q === 'string' && q.trim() && !isSensitiveQuery(q));
+    const arr = (Array.isArray(list) ? list : []).filter(q => typeof q === 'string' && q.trim());
+    return getMode() === 'off' ? arr : arr.filter(q => !isSensitiveQuery(q));
   }
   function isSensitiveResult(row){
     if(!row || typeof row !== 'object') return false;
@@ -1195,7 +1378,7 @@ const CoreSafeSearch = (() => {
   }
   function filterResults(rows){
     const arr = Array.isArray(rows) ? rows : [];
-    if(!isSafeMode()) return { rows: arr, hiddenCount: 0 };
+    if(getMode() !== 'filter') return { rows: arr, hiddenCount: 0 };
     let hiddenCount = 0;
     const kept = arr.filter(r => {
       if(isSensitiveResult(r)){ hiddenCount++; return false; }
@@ -1206,14 +1389,19 @@ const CoreSafeSearch = (() => {
   }
   function getSessionHiddenCount(){ return sessionHiddenCount; }
   function resetSessionHiddenCount(){ sessionHiddenCount = 0; }
+  syncDom(getMode());
 
   return Object.freeze({
     patterns: CORE_SENSITIVE_QUERY_PATTERNS,
     normalize: normalizeSensitiveText,
+    getMode,
+    setMode,
+    isSafeMode,
+    isBlurMode,
+    isBlockedQuery,
+    setSafeMode,
     isSensitiveQuery,
     isSensitiveResult,
-    isSafeMode,
-    setSafeMode,
     filterQueries,
     filterResults,
     getSessionHiddenCount,
@@ -1221,22 +1409,63 @@ const CoreSafeSearch = (() => {
   });
 })();
 
-const CoreSearchHistory = (() => {
-  const HIST_KEY = 'core:search:history:v1';
-  const MAX_ITEMS = 200;
+const RK='core:recent';
+const recentKey = () => {
+  const scope = getActiveAccountScope();
+  return scope === 'guest' ? RK : `${RK}:${scope}`;
+};
+const getRecent=()=>{
+  if(!CoreUserPrefs.get('personalizeSearch')) return [];
+  try{const a=JSON.parse(store.get(recentKey(),'[]')); return Array.isArray(a)?CoreSafeSearch.filterQueries(a).slice(0,8):[]}catch(e){return []}
+};
+const setRecent=a=>{
+  if(Array.isArray(a) && a.length && store.get('core:history:saving:v1:' + getActiveAccountScope(), '1') === '0') return;
+  store.set(recentKey(),JSON.stringify(CoreSafeSearch.filterQueries(a).slice(0,8)));
+};
 
-  function _read(){
+const CoreSearchHistory = (() => {
+  const LEGACY_KEY = 'core:search:history:v1';
+  const KEY_PREFIX = 'core:search:history:v2:';
+  const SAVE_PREFIX = 'core:history:saving:v1:';
+  const SYNC_PREFIX = 'core:history:syncmeta:v1:';
+  const MAX_ITEMS = 300;
+  const SYNC_INTERVAL_MS = 8 * 60 * 60 * 1000; // 8 hours
+  const RANGE_MS = { '30m': 1800000, '1h': 3600000, '3h': 10800000, '24h': 86400000 };
+  let migratedGuest = false;
+  const syncListeners = new Set();
+
+  function keyFor(scope = getActiveAccountScope()){
+    if(scope === 'guest' && !migratedGuest){
+      migratedGuest = true;
+      if(!store.get(KEY_PREFIX + 'guest', '') && store.get(LEGACY_KEY, '')){
+        store.set(KEY_PREFIX + 'guest', store.get(LEGACY_KEY, '[]'));
+      }
+    }
+    return KEY_PREFIX + scope;
+  }
+  function isSavingEnabled(scope = getActiveAccountScope()){
+    return store.get(SAVE_PREFIX + scope, '1') !== '0';
+  }
+  function setSavingEnabled(on, scope = getActiveAccountScope()){
+    store.set(SAVE_PREFIX + scope, on ? '1' : '0');
+    window.dispatchEvent(new CustomEvent('core-history-change', { detail: { saving: !!on, scope } }));
+    return !!on;
+  }
+  function _read(scope = getActiveAccountScope()){
     try{
-      const arr = JSON.parse(store.get(HIST_KEY, '[]'));
+      const arr = JSON.parse(store.get(keyFor(scope), '[]') || '[]');
       if(!Array.isArray(arr)) return [];
       return arr.filter(it => it && typeof it.q === 'string' && it.q.trim() && !isSensitiveQuery(it.q)).slice(0, MAX_ITEMS);
     }catch{ return []; }
   }
-  function _write(arr){
-    store.set(HIST_KEY, JSON.stringify((Array.isArray(arr) ? arr : []).slice(0, MAX_ITEMS)));
+  function _write(arr, scope = getActiveAccountScope()){
+    const clean = (Array.isArray(arr) ? arr : []).slice(0, MAX_ITEMS);
+    store.set(keyFor(scope), JSON.stringify(clean));
+    window.dispatchEvent(new CustomEvent('core-history-change', { detail: { count: clean.length, scope } }));
   }
-  function list(){ return _read(); }
+  function list(scope = getActiveAccountScope()){ return _read(scope); }
   function add(entry){
+    if(!isSavingEnabled()) return false;
     const q = String(entry?.q || '').trim();
     if(!q || isSensitiveQuery(q)) return false;
     const cur = _read();
@@ -1247,44 +1476,227 @@ const CoreSearchHistory = (() => {
       ts: Number(entry?.ts) || Date.now(),
       section: String(entry?.section || 'all'),
       lang: String(entry?.lang || (typeof lang !== 'undefined' ? lang : 'en')),
-      count: Number.isFinite(entry?.count) ? Number(entry.count) : null
+      count: Number.isFinite(entry?.count) ? Number(entry.count) : null,
+      syncedAt: null
     };
-    const next = [rec, ...cur.filter(it => !(it.q === q && it.section === rec.section))].slice(0, MAX_ITEMS);
+    const next = [rec, ...cur.filter(it => !(it.q.toLowerCase() === q.toLowerCase() && it.section === rec.section && (rec.ts - (it.ts || 0)) < 120000))].slice(0, MAX_ITEMS);
     _write(next);
+    maybeScheduleSync();
     return rec;
   }
   function remove(id){
-    const next = _read().filter(it => it.id !== id);
+    const next = _read().filter(it => String(it.id) !== String(id) && String(it.ts) !== String(id));
     _write(next);
     return next.length;
   }
   function removeMany(ids){
-    const set = new Set(Array.isArray(ids) ? ids : []);
-    const next = _read().filter(it => !set.has(it.id));
+    const set = new Set((Array.isArray(ids) ? ids : []).map(String));
+    const next = _read().filter(it => !set.has(String(it.id)));
     _write(next);
     return next.length;
   }
-  function clearHistory(){
-    _write([]);
+  function countByRange(rangeKey){
+    const cur = _read();
+    if(rangeKey === 'all') return cur.length;
+    const win = RANGE_MS[rangeKey];
+    if(!win) return 0;
+    const cutoff = Date.now() - win;
+    return cur.filter(it => (it.ts || 0) >= cutoff).length;
   }
+  function deleteByRange(rangeKey){
+    const scope = getActiveAccountScope();
+    const before = _read(scope);
+    const beforeRecent = getRecent();
+    if(rangeKey === 'all'){
+      _write([], scope);
+      store.set(recentKey(), '[]');
+      if(typeof paintSide === 'function') try{ paintSide(); }catch{}
+      return { removed: before.length, restore: () => { _write(before, scope); store.set(recentKey(), JSON.stringify(beforeRecent)); if(typeof paintSide === 'function') try{ paintSide(); }catch{} } };
+    }
+    const win = RANGE_MS[rangeKey];
+    if(!win) return { removed: 0, restore: null };
+    const cutoff = Date.now() - win;
+    const droppedQueries = new Set();
+    const kept = before.filter(it => {
+      if((it.ts || 0) >= cutoff){ droppedQueries.add(it.q.toLowerCase()); return false; }
+      return true;
+    });
+    _write(kept, scope);
+    if(droppedQueries.size){
+      const nextR = beforeRecent.filter(q => !droppedQueries.has(String(q || '').toLowerCase()));
+      store.set(recentKey(), JSON.stringify(nextR));
+      if(typeof paintSide === 'function') try{ paintSide(); }catch{}
+    }
+    return {
+      removed: before.length - kept.length,
+      restore: () => { _write(before, scope); store.set(recentKey(), JSON.stringify(beforeRecent)); if(typeof paintSide === 'function') try{ paintSide(); }catch{} }
+    };
+  }
+  function clearHistory(){ return deleteByRange('all'); }
   function clearSuggestionsOnly(){
-    store.set(RK, '[]');
+    store.set(recentKey(), '[]');
     if(typeof paintSide === 'function') try{ paintSide(); }catch{}
   }
-  return Object.freeze({ key: HIST_KEY, maxItems: MAX_ITEMS, list, add, remove, removeMany, clearHistory, clearSuggestionsOnly });
+
+  /* 8-Hour Background Engine Sync Queue */
+  function getSyncMeta(scope = getActiveAccountScope()){
+    try{
+      const m = JSON.parse(store.get(SYNC_PREFIX + scope, '{}') || '{}');
+      const lastSyncAt = Number(m.lastSyncAt || 0);
+      return { lastSyncAt, nextSyncAt: (lastSyncAt || Date.now()) + SYNC_INTERVAL_MS, intervalMs: SYNC_INTERVAL_MS };
+    }catch{ return { lastSyncAt: 0, nextSyncAt: Date.now() + SYNC_INTERVAL_MS, intervalMs: SYNC_INTERVAL_MS }; }
+  }
+  function getPendingSync(scope = getActiveAccountScope()){ return _read(scope).filter(it => !it.syncedAt); }
+  function markSynced(ids, scope = getActiveAccountScope()){
+    const set = new Set((ids || []).map(String));
+    const now = Date.now();
+    _write(_read(scope).map(it => set.has(String(it.id)) ? Object.assign({}, it, { syncedAt: now }) : it), scope);
+    store.set(SYNC_PREFIX + scope, JSON.stringify({ lastSyncAt: now, nextSyncAt: now + SYNC_INTERVAL_MS }));
+  }
+  async function syncNow({ force = false } = {}){
+    const scope = getActiveAccountScope();
+    const token = store.get('core.token', '');
+    const pending = getPendingSync(scope);
+    const meta = getSyncMeta(scope);
+    if(!force && meta.lastSyncAt && (Date.now() - meta.lastSyncAt) < SYNC_INTERVAL_MS){
+      return { skipped: true, pendingCount: pending.length, nextSyncAt: meta.nextSyncAt };
+    }
+    for(const fn of syncListeners){ try{ await fn({ scope, entries: pending, token }); }catch{} }
+    const engine = window.CORE_ENGINE || 'https://core-engine.yhy878201.workers.dev';
+    if(token && pending.length && !/^(file|content|blob):$/i.test(location.protocol)){
+      try{
+        const res = await fetch(engine + '/v1/history/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ accountId: scope, intervalHours: 8, entries: pending.slice(0, 150) })
+        });
+        if(res.ok){ markSynced(pending.map(x => x.id), scope); return { synced: true, count: pending.length }; }
+      }catch{}
+    }
+    const now = Date.now();
+    store.set(SYNC_PREFIX + scope, JSON.stringify({ lastSyncAt: now, nextSyncAt: now + SYNC_INTERVAL_MS }));
+    return { synced: false, queued: pending.length, nextSyncAt: now + SYNC_INTERVAL_MS };
+  }
+  let syncTimer = 0;
+  function maybeScheduleSync(){
+    clearTimeout(syncTimer);
+    const meta = getSyncMeta();
+    const wait = Math.max(20000, Math.min(SYNC_INTERVAL_MS, meta.lastSyncAt ? (meta.lastSyncAt + SYNC_INTERVAL_MS - Date.now()) : SYNC_INTERVAL_MS));
+    syncTimer = setTimeout(() => { void syncNow(); }, wait);
+  }
+  setTimeout(maybeScheduleSync, 5000);
+  const syncApi = Object.freeze({
+    intervalMs: SYNC_INTERVAL_MS,
+    intervalHours: 8,
+    getMeta: getSyncMeta,
+    getPending: getPendingSync,
+    markSynced,
+    syncNow,
+    onSync: fn => { if(typeof fn === 'function') syncListeners.add(fn); return () => syncListeners.delete(fn); }
+  });
+  window.CORE_HISTORY_SYNC = syncApi;
+
+  return Object.freeze({
+    key: LEGACY_KEY,
+    maxItems: MAX_ITEMS,
+    list,
+    add,
+    remove,
+    removeMany,
+    countByRange,
+    deleteByRange,
+    clearHistory,
+    clear: clearHistory,
+    clearSuggestionsOnly,
+    isSavingEnabled,
+    setSavingEnabled,
+    sync: syncApi
+  });
+})();
+
+const CoreFavorites = (() => {
+  const KEY_PREFIX = 'core:favorites:v1:';
+  const MAX = 400;
+  const keyFor = (scope = getActiveAccountScope()) => KEY_PREFIX + scope;
+  const normKey = item => {
+    if(!item) return '';
+    if(typeof item === 'string') return item.trim();
+    return String(item.key || item.url || item.route || ((item.kind || 'item') + ':' + (item.title || ''))).trim();
+  };
+  function list(kind = 'all', q = ''){
+    let arr = [];
+    try{
+      const parsed = JSON.parse(store.get(keyFor(), '[]') || '[]');
+      arr = Array.isArray(parsed) ? parsed : [];
+    }catch{ arr = []; }
+    if(kind && kind !== 'all'){
+      if(kind === 'islam') arr = arr.filter(x => x.kind === 'islam' || x.kind === 'quran');
+      else arr = arr.filter(x => x.kind === kind);
+    }
+    const needle = String(q || '').trim().toLowerCase();
+    if(needle){
+      arr = arr.filter(x => [x.title, x.subtitle, x.snippet, x.url].some(v => String(v || '').toLowerCase().includes(needle)));
+    }
+    return arr;
+  }
+  function saveAll(arr){
+    const clean = arr.slice(0, MAX);
+    store.set(keyFor(), JSON.stringify(clean));
+    window.dispatchEvent(new CustomEvent('core-favorites-change', { detail: { count: clean.length } }));
+  }
+  function has(itemOrKey){
+    const k = normKey(itemOrKey);
+    if(!k) return false;
+    return list().some(x => x.key === k || (x.url && x.url === k));
+  }
+  function add(raw){
+    const key = normKey(raw);
+    if(!key) return null;
+    const all = list();
+    const idxExisting = all.findIndex(x => x.key === key);
+    const entry = {
+      id: idxExisting >= 0 ? all[idxExisting].id : ('fav_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6)),
+      key,
+      kind: String(raw.kind || 'web').slice(0, 24),
+      title: String(raw.title || raw.url || 'Core').trim().slice(0, 320),
+      subtitle: String(raw.subtitle || '').trim().slice(0, 220),
+      snippet: String(raw.snippet || '').trim().slice(0, 700),
+      url: String(raw.url || '').trim().slice(0, 1400),
+      thumb: String(raw.thumb || '').trim().slice(0, 1600),
+      route: String(raw.route || '').trim().slice(0, 600),
+      savedAt: Date.now()
+    };
+    if(idxExisting >= 0) all.splice(idxExisting, 1);
+    all.unshift(entry);
+    saveAll(all);
+    return entry;
+  }
+  function remove(idOrKey){
+    const k = String(idOrKey || '').trim();
+    const all = list();
+    const next = all.filter(x => x.id !== k && x.key !== k && x.url !== k);
+    saveAll(next);
+    return all.length - next.length;
+  }
+  function toggle(raw){
+    const key = normKey(raw);
+    if(has(key)){ remove(key); return { added: false, key }; }
+    return { added: true, key, item: add(raw) };
+  }
+  function clear(){ saveAll([]); }
+  return Object.freeze({ list, has, add, remove, toggle, clear });
 })();
 
 if(typeof globalThis !== 'undefined'){
   globalThis.CORE_SENSITIVE_QUERY_PATTERNS = CORE_SENSITIVE_QUERY_PATTERNS;
   globalThis.isSensitiveQuery = isSensitiveQuery;
+  globalThis.CoreUserPrefs = CoreUserPrefs;
   globalThis.CoreSafeSearch = CoreSafeSearch;
   globalThis.CoreSearchHistory = CoreSearchHistory;
+  globalThis.CoreFavorites = CoreFavorites;
 }
-/* ===== END CORE SAFE SEARCH & LOCAL SEARCH HISTORY ===== */
+/* ===== END CORE USER PREFS, SAFESEARCH, HISTORY & FAVORITES ===== */
 
-const RK='core:recent';
-const getRecent=()=>{ try{const a=JSON.parse(store.get(RK,'[]')); return Array.isArray(a)?CoreSafeSearch.filterQueries(a).slice(0,8):[]}catch(e){return []} };
-const setRecent=a=>store.set(RK,JSON.stringify(CoreSafeSearch.filterQueries(a).slice(0,8)));
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>';
 const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.2 2"/></svg>';
@@ -1298,15 +1710,22 @@ function setSM(v){
   if(v){ slot.appendChild(toolsEl); toolsEl.classList.add('inhead'); }
   else { document.body.appendChild(toolsEl); toolsEl.classList.remove('inhead'); }
 }
-function row(txt,ico,cls,extra){ return `<button type="button" class="prow ${cls||''}" data-v="${esc(txt)}">${ico}<span>${extra||esc(txt)}</span><span class="rm" data-rm>${esc(T[lang].remove)}</span></button>`; }
+function row(txt,ico,cls,extra){ const t=T[lang]||T.en; return `<button type="button" class="prow ${cls||''}" data-v="${esc(txt)}">${ico}<span>${extra||esc(txt)}</span><span class="rm" data-rm>${esc(t.remove||'×')}</span></button>`; }
 function hl(t,q){ const i=t.toLowerCase().indexOf(q.toLowerCase()); if(i<0||!q) return esc(t); return esc(t.slice(0,i))+'<b>'+esc(t.slice(i,i+q.length))+'</b>'+esc(t.slice(i+q.length)); }
 function paintSide(){
-  const r=getRecent();
-  pSide.innerHTML=`<h4>${esc(T[lang].recent)}</h4>`+(r.length?r.map(x=>row(x,CK,'rc')).join(''):`<div class="empty">${esc(T[lang].noRecent)}</div>`);
+  const r=getRecent(), t=T[lang]||T.en;
+  pSide.innerHTML=`<h4>${esc(t.recent)}</h4>`+(r.length?r.map(x=>row(x,CK,'rc')).join(''):`<div class="empty">${esc(t.noRecent)}</div>`);
 }
 function paintMain(list,q){
-  if(!q){ items=CoreSafeSearch.filterQueries(TREND[lang]); pMain.innerHTML=`<h4>${esc(T[lang].trending)}</h4>`+items.map(x=>row(x,TR)).join(''); }
-  else { items=CoreSafeSearch.filterQueries(list); pMain.innerHTML=`<h4>${esc(T[lang].sugg)}</h4>`+items.map(x=>row(x,GL,'',hl(x,q))).join(''); }
+  const t=T[lang]||T.en;
+  const allowTrend=CoreUserPrefs.get('trendingAutocomplete');
+  if(!q){
+    if(!allowTrend){ items=[]; pMain.innerHTML=`<h4>${esc(t.sugg)}</h4><div class="empty">${esc(isRtlLang()?'طلبات البحث الرائجة متوقفة من الإعدادات':'Trending searches are turned off in Settings')}</div>`; idx=-1; return; }
+    items=CoreSafeSearch.filterQueries(TREND[lang]||TREND.en); pMain.innerHTML=`<h4>${esc(t.trending)}</h4>`+items.map(x=>row(x,TR)).join('');
+  } else {
+    const srcList=allowTrend?list:getRecent().filter(v=>v.toLowerCase().includes(q.toLowerCase()));
+    items=CoreSafeSearch.filterQueries(srcList); pMain.innerHTML=`<h4>${esc(t.sugg)}</h4>`+items.map(x=>row(x,GL,'',hl(x,q))).join('');
+  }
   idx=-1;
 }
 function jsonp(url){ return new Promise((res,rej)=>{ const cb='__c'+Math.floor(Math.random()*1e9), el=document.createElement('script'); let done=false;
@@ -2172,7 +2591,7 @@ async function suggest(q){
 async function refresh(){
   const q=input.value.trim(), my=++seq;
   paintSide();
-  if(!q){ paintMain([],''); return; }
+  if(!q || !CoreUserPrefs.get('trendingAutocomplete')){ paintMain([],q); return; }
   try{ const l=await suggest(q); if(my!==seq) return; paintMain(l,q); }catch(e){ if(my===seq) paintMain([],''); }
 }
 input.addEventListener('focus',()=>{ setSM(true); refresh(); });
@@ -2270,17 +2689,20 @@ $('#lback').onclick=()=>setLauncher(false);
 /* ===== routing ===== */
 ;
 /* --- modules/app/13-router.js --- */
-const VIEWS=['home','trace','about','apps','learn','updates','privacy','terms','research','search','ai','weather','visual','read'];
-function route(){const m=CoreRoute.hash.match(/^#\/(\w+)(?:\/(\w+))?(?:\?(.*))?$/),raw=m?.[1],sub=m?.[2]||'',id=raw==='deep'?'ai':VIEWS.includes(raw)?raw:'home',params=new URLSearchParams(m?.[3]||''),search=id==='search',context=search&&params.get('tab')==='ai';
+const VIEWS=['home','trace','about','apps','learn','updates','privacy','terms','research','search','ai','weather','visual','read','account','settings','safesearch','preferences','history','favorites'];
+const UTIL_VIEWS=new Set(['account','settings','safesearch','preferences','history','favorites']);
+function route(){const m=CoreRoute.hash.match(/^#\/(\w+)(?:\/(\w+))?(?:\?(.*))?$/),raw=m?.[1],sub=m?.[2]||'',id=raw==='deep'?'ai':VIEWS.includes(raw)?raw:'home',params=new URLSearchParams(m?.[3]||''),search=id==='search',context=search&&params.get('tab')==='ai',isUtil=UTIL_VIEWS.has(id);
  if(id==='visual'){const q=params.get('q')||'';const p=new URLSearchParams();if(q)p.set('q',q);p.set('tab','visual');CoreRoute.replace('#/search?'+p);return}
  if(search&&!CoreSearch.gateRoute(params))return;if(id!=='visual')Visual11.leave(id);if(id!=='weather')CoreWeather.cancel();if(id!=='read')Reader11.cancel();if(id!=='research'&&typeof Research11!=='undefined')Research11.cancel();AtlasDesk.close();CoreSearch.save();if(!context&&id!=='ai')CoreAI.close();if(!search)CoreSearch.leave();
- VIEWS.forEach(v=>$('#v-'+v).hidden=v!==id);if(id==='home'&&!search){input.value='';renderApps(true)}document.body.classList.toggle('wx-on',id==='weather');document.body.classList.toggle('rd-on',id==='read');document.body.classList.toggle('sr-on',search);document.body.classList.toggle('sr-context',context);document.body.classList.toggle('with-ai',id==='ai');const isHomePage=id==='home'&&raw!=='trace'&&!search;document.body.classList.toggle('on-home',isHomePage);if(typeof syncBgControls==='function')syncBgControls(isHomePage);document.body.classList.toggle('page-clean',['about','apps','updates','privacy','terms','research'].includes(id));$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.go===id));setLauncher(false);setSM(false);
+ VIEWS.forEach(v=>{const el=$('#v-'+v);if(el)el.hidden=v!==id;});const utilHost=$('#v-account-pages');if(utilHost)utilHost.hidden=!isUtil;if(id==='home'&&!search){input.value='';renderApps(true)}document.body.classList.toggle('wx-on',id==='weather');document.body.classList.toggle('rd-on',id==='read');document.body.classList.toggle('sr-on',search);document.body.classList.toggle('sr-context',context);document.body.classList.toggle('with-ai',id==='ai');document.body.classList.toggle('util-on',isUtil);const isHomePage=id==='home'&&raw!=='trace'&&!search;document.body.classList.toggle('on-home',isHomePage);if(typeof syncBgControls==='function')syncBgControls(isHomePage);document.body.classList.toggle('page-clean',['about','apps','updates','privacy','terms','research'].includes(id));$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.go===id));setLauncher(false);setSM(false);
  if(search){CoreSearch.show(params)}else{scrollTo(0,0);if(id==='ai')CoreAI.open(params);else if(id==='weather')CoreWeather.open(params);else if(id==='visual')Visual11.open(params);else if(id==='read')Reader11.open(params);else if(id==='research'&&typeof Research11!=='undefined')Research11.open(params,sub);else document.title=CorePage.title('Core')}Region10.update();Visual11.restored();
+ window.dispatchEvent(new CustomEvent('core-route-change',{detail:{id,sub,params,hash:CoreRoute.hash}}));
  const sectionId=params.get('section');
  if(sectionId){const target=document.getElementById(sectionId);if(target)requestAnimationFrame(()=>target.scrollIntoView({behavior:'smooth',block:'start'}));}
 }
 $$('nav button').forEach(b=>b.onclick=()=>{CoreRoute.hash='#/'+b.dataset.go});
 addEventListener('hashchange',route);
+addEventListener('core-safesearch-change',()=>{if(document.body.classList.contains('sr-on'))route();});
 // A file preview may use an opaque srcdoc/base URL. Keep app links inside this document.
 document.addEventListener('click',e=>{const b=e.target.closest('button[type=submit]');if(!b?.form||b.disabled||e.defaultPrevented)return;e.preventDefault();if(b.form.reportValidity())b.form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#/"],a[data-route]');if(!a||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return;e.preventDefault();const h=a.dataset.route||a.getAttribute('href');if(CoreRoute.hash===h)route();else CoreRoute.hash=h;});
@@ -2300,12 +2722,20 @@ function curBg(){
   if(sel.startsWith('g:')) return GRADS[+sel.slice(2)];
   return {css:'none',dark:false};
 }
+const sysDarkMedia = matchMedia('(prefers-color-scheme: dark)');
+function resolveThemeMode(){
+  const m = CoreUserPrefs.get('themeMode');
+  if (m === 'system') return sysDarkMedia.matches ? 'dark' : 'light';
+  return (m === 'dark' || theme === 'dark') ? 'dark' : 'light';
+}
 function applyBg(){
-  const c=curBg(), w=$('#wp');
+  const c=curBg(), w=$('#wp'), eff=resolveThemeMode();
+  theme = eff;
   w.style.backgroundImage=c.css; w.classList.toggle('on',c.css!=='none');
-  document.body.dataset.mode=(theme==='dark'||c.dark||lo)?'dark':'light';
+  document.body.dataset.mode=(eff==='dark'||c.dark||lo)?'dark':'light';
   $$('#dlg .thumbs button').forEach(b=>b.classList.toggle('sel',!custom&&b.dataset.s===sel));
 }
+sysDarkMedia.addEventListener?.('change', ()=>{ if(CoreUserPrefs.get('themeMode')==='system') applyBg(); });
 /* Light/dark while a background is on: the background is set aside and the plain theme applies.
    The background button then brings that same background back before it resumes cycling. */
 let parked=(()=>{const s=migratePhoto(store.get('wp:parked',''));return s&&s!=='none'?{sel:s,custom:null}:null})();
@@ -2313,8 +2743,8 @@ function park(v){parked=v;store.set('wp:parked',v&&!v.custom?v.sel:'')}
 const pick=s=>{custom=null;sel=s;store.set('wp',s);park(null);applyBg()};
 $('#themeBtn').onclick=()=>{
   if(custom||sel!=='none'){park({sel,custom});custom=null;sel='none';store.set('wp','none');theme=document.body.dataset.mode==='dark'?'light':'dark'}
-  else theme=theme==='dark'?'light':'dark';
-  store.set('theme',theme);applyBg()};
+  else theme=document.body.dataset.mode==='dark'?'light':'dark';
+  store.set('theme',theme);CoreUserPrefs.set('themeMode',theme);applyBg()};
 
 PHOTOS.forEach(id=>{ const b=document.createElement('button'); b.dataset.s='p:'+id; b.style.backgroundImage=`url(${photoUrl(id,300,200)})`; b.setAttribute('aria-label','Photo '+(PHOTOS.indexOf(id)+1)); b.onclick=()=>pick('p:'+id); $('#tPh').append(b); });
 GRADS.forEach((g,i)=>{ const b=document.createElement('button'); b.dataset.s='g:'+i; b.style.backgroundImage=g.css; b.setAttribute('aria-label','Color '+(i+1)); b.onclick=()=>pick('g:'+i); $('#tGr').append(b); });
@@ -2992,13 +3422,14 @@ const Region10=(()=>{let seq=0,ctl=null,working=false,status='';const KEY='core:
  async function network(s){const r=await fetch('https://get.geojs.io/v1/ip/geo.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:s});if(!r.ok)throw Error('region');const v=await r.json(),cc=String(v.country_code||'').toUpperCase(),lat=Number(v.latitude),lon=Number(v.longitude);if(!/^[A-Z]{2}$/.test(cc)||!Number.isFinite(lat+lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw Error('region');return {cc,lat:Math.round(lat*10)/10,lon:Math.round(lon*10)/10,country:String(v.country||cc),name:String(v.city||v.region||v.country||cc),admin1:String(v.region||''),tz:String(v.timezone||''),via:'ip'}}
  async function start(k){discard();const t=seq;ctl=new AbortController();const c=ctl;working=true;update();try{let p=null;if(k==='device')try{p=await Hub.locate(c.signal);if(!p?.cc)p=null;else p={...p,via:'device'}}catch{}if(!p&&!c.signal.aborted){const tm=setTimeout(()=>c.abort(),4200);try{p=await network(c.signal)}finally{clearTimeout(tm)}}if(!p||c.signal.aborted||seq!==t)throw Error();Hub.savePlace({...p,lat:Math.round(p.lat*10)/10,lon:Math.round(p.lon*10)/10});store.set(KEY,p.via);status='';dispatchEvent(new Event('core-region'))}catch{if(seq===t)status=L('تعذّر تحديد المنطقة. اكتب مدينة أو تابع من دون تخصيص.','Could not determine a region. Enter a city or continue without personalization.')}finally{if(t===seq){working=false;update()}}}
  box.onclick=e=>{const k=e.target.closest('[data-rg]')?.dataset.rg;if(!k)return;if(k==='off'){manual(null);return}if(k==='manual'){AtlasDesk.place(manual,{pref:true});return}void start(k)};function setup(){update();/* The first-visit choice is non-blocking, including in an opaque file preview. */}return {update,manual,setup,estimate:()=>start('ip')};})();
+window.CoreRegion=Object.freeze({getPlace:()=>Hub.getPref(),setPlace:p=>Region10.manual(p),openPicker:cb=>AtlasDesk.place(p=>{Region10.manual(p);cb?.(p);},{pref:true}),estimate:()=>Region10.estimate(),nameOf:p=>p?Hub.placeName(p):''});
 
 /* Geo11 — automatic country and language at startup. One GeoJS lookup, no question asked:
    the interface language follows the country (a language the user picked by hand always wins,
    and an unsupported country language falls back to the primary language, English), and the
    approximate location is kept silently for search. Nothing precise is stored. */
 const Geo11=(()=>{'use strict';
- const BY_LANG={ar:'AE BH DZ EG IQ JO KW LB LY MA MR OM PS QA SA SD SO SY TN YE KM DJ',fr:'FR BE LU MC SN CI ML BF NE TG BJ GA CG CD CM GN TD MG BI RW HT',es:'ES MX AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY GQ PR',de:'DE AT LI',it:'IT SM VA',pt:'PT BR AO MZ CV GW ST TL',tr:'TR',ja:'JP',zh:'CN TW HK MO SG'};
+ const BY_LANG={ar:'AE BH DZ EG IQ JO KW LB LY MA MR OM PS QA SA SD SO SY TN YE KM DJ',fr:'FR BE LU MC SN CI ML BF NE TG BJ GA CG CD CM GN TD MG BI RW HT',es:'ES MX AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY GQ PR',de:'DE AT LI',it:'IT SM VA',pt:'PT BR AO MZ CV GW ST TL',tr:'TR AZ',ja:'JP',zh:'CN TW HK MO SG',ru:'RU BY KZ KG',hi:'IN',ur:'PK',fa:'IR AF TJ',id:'ID',ms:'MY BN',bn:'BD',ko:'KR',nl:'NL SR',pl:'PL',sv:'SE',sw:'KE TZ UG'};
  const langFor=cc=>Object.keys(BY_LANG).find(k=>BY_LANG[k].split(' ').includes(cc))||'en';
  let lookup=null;
  function fetchGeo(){if(lookup)return lookup;const c=new AbortController(),tm=setTimeout(()=>c.abort(),6500);lookup=fetch('https://get.geojs.io/v1/ip/geo.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal}).then(r=>{if(!r.ok)throw Error('geo');return r.json()}).then(v=>{const cc=String(v.country_code||'').toUpperCase(),lat=Number(v.latitude),lon=Number(v.longitude);if(!/^[A-Z]{2}$/.test(cc))throw Error('geo');return {cc,lat,lon,country:String(v.country||cc),name:String(v.city||v.region||v.country||cc),admin1:String(v.region||''),tz:String(v.timezone||''),via:'ip'}}).finally(()=>clearTimeout(tm));return lookup}
@@ -3023,7 +3454,7 @@ const CoreWeather=(()=>{'use strict';const U=AtlasUI,{I,L,E,btn}=U,screen=$('#v-
 function load(place,query){if(!place)return;Hub.dispose(packet);seq++;ctrl?.abort();lastPlace=place;$('#wa-choices').replaceChildren();$('#wa-feedback').textContent='';$('#wa-q').value=place.name;packet=Hub.newApp(query||place.name,place);draw()}
 function bridge(p){if(!p)return;nextPlace=p;const h='#/weather?city='+encodeURIComponent(p.name);if(CoreRoute.hash===h)route();else CoreRoute.hash=h}
 function cancel(){seq++;ctrl?.abort();Hub.dispose(packet);packet=null;options=[];requested=''}
-function labels(){screen.dir=dir();$('#wa-back').innerHTML=I('arrow')+'<bdi>Core</bdi>';$('#wa-back').setAttribute('aria-label',L('الرئيسية','Core home'));$('#wa-brandmark').innerHTML=APPS[1].svg;$('#wa-search-icon').innerHTML=I('search');$('#wa-q').placeholder=L('ابحث عن مدينة أو عنوان','Search for a city or address');$('#wa-q').setAttribute('aria-label',$('#wa-q').placeholder);$('#wa-submit').textContent=L('بحث','Search');$('#wa-locate').innerHTML=I('gps')+`<span>${E(L('موقعي','My location'))}</span>`;$('#wa-note').textContent=L('التوقيت والوحدات كما يحددهما المصدر لكل مكان.','Times and units are shown for each location and source.')}
+function labels(){screen.dir=dir();$('#wa-back').innerHTML=I('arrow')+'<bdi>Core</bdi>';$('#wa-back').setAttribute('aria-label',L('الرئيسية','Core home'));$('#wa-brandmark').innerHTML='<img class="wx10icon" src="https://ik.imagekit.io/1lbs7ykk4/core_asset_29_RO1D4p6z5.webp" alt="">';$('#wa-search-icon').innerHTML=I('search');$('#wa-q').placeholder=L('ابحث عن مدينة أو عنوان','Search for a city or address');$('#wa-q').setAttribute('aria-label',$('#wa-q').placeholder);$('#wa-submit').textContent=L('بحث','Search');$('#wa-locate').innerHTML=I('gps')+`<span>${E(L('موقعي','My location'))}</span>`;$('#wa-note').textContent=L('التوقيت والوحدات كما يحددهما المصدر لكل مكان.','Times and units are shown for each location and source.')}
 function draw(){if(screen.hidden)return;const out=$('#wa-output');if(!packet){U.apply(out,`<section class="wa-welcome"><div class="wa-land" aria-hidden="true"><i></i><i></i><i></i>${U.glyph('partly')}</div><div><h2>${E(L('الطقس في أيّ مدينة؟','Where would you like a forecast?'))}</h2><p>${E(L('اكتب اسم مكان أو اختر موقعك لعرض الطقس ساعة بساعة وتوقعات الأسبوع.','Choose a place for current conditions, the hourly outlook and the week ahead.'))}</p><div class="wa-presets">${[['القاهرة','Cairo'],['الرياض','Riyadh'],['لندن','London']].map(n=>btn('preset',L(...n),'loc',n[1])).join('')}</div></div></section>`);return}const z=packet.sections.get(packet.primary),b=z?.box;U.apply(out,`<div class="wa-current">${b?.type==='weather'?U.wxHero(b,true):z?.state==='loading'||!z?`<div class="wa-wait"><h2>${E(packet.place?.name)}</h2>${U.loading()}</div>`:`<div class="wa-wait"><h2>${E(packet.place?.name)}</h2>${U.empty(packet,z)}</div>`}</div><div class="wa-stream">${U.stream(packet,[],true)}</div>`)}
 function open(params){labels();document.title=CorePage.title('Core Weather');const q=(params.get('city')||'').slice(0,170),pl=nextPlace||Hub.namedCity(q,true)||(q&&lastPlace?.name===q?lastPlace:null)||(!q?lastPlace||Hub.getPref():null);nextPlace=null;$('#wa-feedback').textContent='';$('#wa-choices').replaceChildren();if(pl){if(!packet||packet.place?.lat!==pl.lat||packet.place?.lon!==pl.lon)load(pl,q);else draw()}else if(q){if(requested!==q){requested=q;$('#wa-q').value=q;void lookup(q)}draw()}else draw()}
 async function lookup(t){const cur=++seq;ctrl?.abort();ctrl=new AbortController();options=[];$('#wa-feedback').textContent=L('جارٍ البحث عن المكان…','Finding places…');$('#wa-choices').replaceChildren();try{const a=await Hub.findPlaces(t,ctrl.signal);if(cur!==seq||screen.hidden)return;if(a.length===1){load(a[0]);return}options=a;$('#wa-feedback').textContent=a.length?L('اختر المكان:','Choose a place:'):L('لا توجد أماكن مطابقة. جرّب مدينة قريبة.','No matching places. Try a nearby city.');$('#wa-choices').innerHTML=a.map((p,i)=>btn('pick',Hub.placeName(p),'loc',String(i))).join('')}catch{if(cur===seq)$('#wa-feedback').textContent=L('تعذّر جلب الأماكن. أعد المحاولة.','Could not load places. Try again.')}}
@@ -3073,7 +3504,7 @@ const Image11=(()=>{'use strict';const S=ImageSources11,T=X11,root=$('#im11'),vi
 const paths={arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',out:'<path d="M5 19 19 5M7 5h12v12"/>',left:'<path d="m14.5 5-7 7 7 7"/>',right:'<path d="m9.5 5 7 7-7 7"/>',clock:'<circle cx="12" cy="12" r="8.8"/><path d="M12 6.5v6l3.8 2"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',photo:'<rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3.5 17 5.8-5.2 3.7 3.2 3.9-4 4.1 4.2"/>',camera:'<path d="M8 6 9.5 3.5h5L16 6h3.5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12.5" r="4"/>',mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v4m-3.5 0h7"/>',search:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',x:'<path d="m5.5 5.5 13 13m0-13-13 13"/>',down:'<path d="M12 2v13m-5-5 5 5 5-5M4 16v4h16v-4"/>',link:'<path d="M14 7.5 16.5 5a3.5 3.5 0 1 1 5 5L18 13.5a3.5 3.5 0 0 1-5 0M10 16.5 7.5 19a3.5 3.5 0 1 1-5-5L6 10.5a3.5 3.5 0 0 1 5 0m-3 5 8-8"/>',layers:'<path d="m2.5 8 9.5-5 9.5 5-9.5 5zM3 12l9 5 9-5m-18 4 9 5 9-5"/>',mount:'<path d="m2 19 6-9 3 4 5-9 6 14z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',leaf:'<path d="M4 18C1 10 8 4 21 3c0 13-7 18-14 15m-4 3 12-12"/>',star:'<path d="m12 2 2.4 7.5L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.5Z"/>',file:'<path d="M6 2h8l5 5v15H6zM14 2v6h5"/>',palette:'<path d="M21 13c-1 3-5 0-7 2s2 6-2 6A9 9 0 1 1 21 13Z"/><circle cx="8" cy="9" r="1"/><circle cx="13" cy="7" r="1"/>'};const I=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[k]||paths.photo}</svg>`,E=esc,attr=(t)=>`title="${E(t)}" aria-label="${E(t)}"`,ext=(u,txt,cl='')=>S.safe(u)?`<a href="${E(S.safe(u))}" target="_blank" rel="noopener noreferrer" class="${cl}">${txt}</a>`:'';
 const seeds={en:['Highlands','Historic Cairo','camera','Totoro','Aurora borealis','Rembrandt','red fox','forest','Monet','Cairo'],ar:['المرتفعات','القاهرة التاريخية','كاميرا','توتورو','الشفق القطبي','رامبرانت','ثعلب','غابة','مونيه','القاهرة'],fr:['Hautes terres','Le Caire historique','appareil photo','Totoro','aurore boréale','Rembrandt','renard roux','forêt','Monet','Le Caire'],es:['Tierras altas','El Cairo histórico','cámara','Totoro','aurora boreal','Rembrandt','zorro rojo','bosque','Monet','El Cairo'],de:['Hochland','Historisches Kairo','Kamera','Totoro','Polarlicht','Rembrandt','Rotfuchs','Wald','Monet','Kairo'],it:['Altopiani','Il Cairo storico','fotocamera','Totoro','aurora boreale','Rembrandt','volpe rossa','foresta','Monet','Il Cairo'],pt:['Terras altas','Cairo histórico','câmera','Totoro','aurora boreal','Rembrandt','raposa-vermelha','floresta','Monet','Cairo'],tr:['Yaylalar','Tarihi Kahire','kamera','Totoro','kutup ışıkları','Rembrandt','kızıl tilki','orman','Monet','Kahire'],ja:['高原','カイロ旧市街','カメラ','トトロ','オーロラ','レンブラント','アカギツネ','森林','モネ','カイロ'],zh:['高地','历史开罗','相机','龙猫','极光','伦勃朗','赤狐','森林','莫奈','开罗']},seed=sc=>(seeds[lang]||seeds.en)[Math.max(0,C.findIndex(x=>x[0]===sc))],ar=['صور عامة','صور تاريخية','أيقونات ورموز','أنمي وكرتون','خلفيات','الأشخاص والبورتريه','حيوانات','طبيعة','الفن والتصميم','الأماكن والعمارة'],en=['General Images','Historical Images','Icons & Symbols','Anime & Cartoons','Wallpapers','People & Portraits','Animals','Nature','Art & Design','Places & Architecture'];
 function href(q='',sc=''){const p=new URLSearchParams();if(q)p.set('q',q);p.set('tab','images');if(S.by(sc))p.set('collection',sc);return '#/search?'+p}function remember(q){if(!q)return;setRecent([q,...getRecent().filter(v=>v!==q)]);const r=recent();store.set('core:image:recent:v11',JSON.stringify([q,...r.filter(v=>v!==q)].slice(0,8)))}function recent(){try{const a=JSON.parse(store.get('core:image:recent:v11','[]'));return Array.isArray(a)?a.filter(v=>typeof v==='string'&&v.length&&v.length<=4000):[]}catch{return []}}function search(q,sc=current?.sc||''){q=String(q||'').trim().slice(0,4000);if(!q)return;remember(q);const h=href(q,sc);if(CoreRoute.hash===h){window.scrollTo({top:0});return}CoreRoute.hash=h}
-function langField(){return `<label class="im-locale" ${attr(T('Language'))}>${I('globe')}<select aria-label="${E(T('Language'))}" data-imlang>${LANGS.map(l=>`<option value="${l.c}" ${lang===l.c?'selected':''}>${E(l.n)}</option>`).join('')}</select></label>`}const apps=()=>`<button type="button" class="im-btn im-apps" data-imapps>${I('grid')}<span>${E(T('Apps'))}</span></button>`;
+function langField(){return ''}const apps=()=>`<button type="button" class="im-btn im-apps" data-imapps>${I('grid')}<span>${E(T('Apps'))}</span></button>`;
 function landing(){let n=0;const groups=[2,3,1,3,1],rows=groups.map(count=>`<div class="im-mosaic row-${count}">${Array.from({length:count},()=>{const i=n++,[sc,,art]=C[i];return `<a class="im-plate plate-${art}" href="${E(href(seed(sc),sc))}" data-plate="${sc}" aria-label="${E(ar[i]+' · '+en[i])}"><span class="im-art" aria-hidden="true"></span><span class="plate-index" dir="ltr">${String(i+1).padStart(2,'0')} <i></i></span><span class="plate-out" aria-hidden="true">${I('out')}</span><span class="plate-names"><b dir="rtl" lang="ar">${ar[i]}</b><small dir="ltr" lang="en">${en[i]}</small></span></a>`}).join('')}</div>`).join('');const rec=[...new Set([...recent(),...getRecent().filter(v=>typeof v==='string')])].slice(0,4),sg=['wall','anime','places','animals'];root.innerHTML=`<div class="im-landing"><div class="im-topbar"><a href="#/" class="im-monogram" aria-label="Core"><b>Core</b><i>/</i><span>IMAGE</span></a><div>${langField()}${apps()}</div></div><div class="im-wrap"><section class="im-hero"><div class="im-hero-art" aria-hidden="true"></div><div class="im-hero-inner"><span class="im-eyebrow"><i></i> ${E(T('Image library'))}</span><h1 dir="ltr">Core <em>Image</em><span>.</span></h1><form id="im-home-form" class="im-search" role="search" autocomplete="off"><button type="submit" ${attr(T('Search'))}>${I('search')}</button><input id="im-q" maxlength="4000" type="search" autocomplete="off" dir="auto" enterkeyhint="search" aria-label="${E(T('Search images…'))}" placeholder="${E(T('Search images…'))}"><button type="button" data-imvisual ${attr(T('Visual search'))}>${I('photo')}</button><button type="button" id="im-mic" ${attr(T('Voice search'))}>${I('mic')}</button></form><div class="im-chips"><small>${E(T('Suggestions'))}</small>${sg.map((v,i)=>`<a href="${E(href(seed(v),v))}">${I(['sun','star','mount','leaf'][i])}<bdi>${E(seed(v))}</bdi></a>`).join('')}</div><div class="im-recent">${I('clock')}<span>${E(T('Recent'))}</span>${rec.length?rec.map(v=>`<a href="${E(href(v))}"><bdi>${E(v)}</bdi></a>`).join(''):`<small>${E(T('No recent searches'))}</small>`}</div></div></section><section class="im-catalog"><div class="im-sectionhead"><div><span class="im-eyebrow" dir="ltr"><i></i> VISUAL INDEX</span><h2>${E(T('Explore collections'))}</h2></div><span class="im-count" dir="ltr">01 — 10</span></div>${rows}</section><div class="im-footer"><span dir="ltr">Core Image</span><div><a href="#/">${E(T('All'))}</a><a href="#/search?tab=categories">${E(T('Categories'))}</a></div></div></div></div>`;$('#im-home-form').onsubmit=e=>{e.preventDefault();search($('#im-q').value,'')};$('#im-mic').onclick=()=>openVoice($('#im-q'));}
 const documents=new Map();let current=null,dlgState=null,dl=null;function getState(q,sc){const k=[lang,q,sc].join('\x01');if(!documents.has(k)){if(documents.size>=6)documents.delete(documents.keys().next().value);documents.set(k,{y:0,rails:new Map(),idx:0})}return documents.get(k)}function snapshot(){if(!current)return;const s=current.doc;s.y=scrollY;for(const r of current.rails){r.data.x=r.grid?0:r.list.scrollLeft}}
 function dispose(c){if(!c)return;c.ctl.abort();for(const o of c.observers)o.disconnect();c.rails.clear()}function leave(){if(viewer.open)viewer.close();dispose(current);current=null;root.hidden=true;root.replaceChildren();document.body.classList.remove('im-on','im-first')}
@@ -3513,11 +3944,12 @@ const Video11 = (() => {
       await resolvePlayable(item, c.ctl.signal);
       if (c.ctl.signal.aborted || !$('#vd-player-box')) return;
       const box = $('#vd-player-box');
+      const canAuto = CoreUserPrefs.shouldAutoplayVideo();
       if (item.stream) {
-        box.innerHTML = `<video controls autoplay playsinline poster="${E(item.thumb || '')}" src="${E(item.stream)}"></video>`;
+        box.innerHTML = `<video controls ${canAuto ? 'autoplay ' : ''}playsinline poster="${E(item.thumb || '')}" src="${E(item.stream)}"></video>`;
       } else if (item.embed) {
         const sep = item.embed.includes('?') ? '&' : '?';
-        const src = item.kind === 'yt' ? `${item.embed}${sep}autoplay=1&rel=0` : item.embed;
+        const src = item.kind === 'yt' ? `${item.embed}${sep}autoplay=${canAuto ? '1' : '0'}&rel=0` : item.embed;
         box.innerHTML = `<iframe src="${E(src)}" title="${E(item.title)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
       } else {
         box.innerHTML = `<div class="vd-player-fallback"><img src="${E(item.thumb || '')}" alt=""><a class="im-primary" href="${E(item.page)}" target="_blank" rel="noopener noreferrer">${I('out')}<span>${E(L('مشاهدة على الموقع الأصلي', 'Watch on source site'))}</span></a></div>`;
@@ -6608,12 +7040,12 @@ const CoreSearch=(()=>{
  function cancel(){if(pending){pending.ctl.abort();pending=null}resetMeter()}
  function startMeter(){meter.hidden=false;meter.dir=lang==='ar'?'rtl':'ltr';ink.style.transition='none';ink.style.transform='scaleX(.015)';void ink.offsetWidth;ink.style.transition=reduce.matches?'none':'transform 4.5s cubic-bezier(.08,.65,.12,1)';ink.style.transform='scaleX(.86)';$('#cs-load-status').textContent=tx('loading');(current?$('#sr-form'):$('#form')).setAttribute('aria-busy','true')}
  function keepRecord(e){storeResults.delete(e.q);storeResults.set(e.q,e);if(storeResults.size>8){for(const [q,v] of storeResults){if(v!==current&&v!==e){CoreAI.stopQuick(v.chat,true);Hub.dispose(v.packet);storeResults.delete(q);break}}}}
- async function submit(value,sub='all',fromHash='',pg=1){const q=(value||'').trim();if(!q||q.length>4000){cancel();notice(!q?attached?'image':'missing':'long');return}hideNotice();const same=storeResults.get(q);if(same&&(!same.needsRows||sub==='ai'||sub!=='all')){cancel();if(fromHash)route();else nav(href(q,sub,pg));return}if(pending?.q===q&&pending.sub===sub&&pending.fromHash===fromHash)return;cancel();const gate={q,sub,fromHash,ctl:new AbortController()};pending=gate;startMeter();
+ async function submit(value,sub='all',fromHash='',pg=1){const q=(value||'').trim();if(!q||q.length>4000){cancel();notice(!q?attached?'image':'missing':'long');return}hideNotice();if(CoreSafeSearch.isBlockedQuery(q)){cancel();keepRecord({q,packet:{rows:[],picks:[]},chat:null,needsRows:false,safeBlocked:true,page:1,idx:0,y:0});if(fromHash)route();else nav(href(q,sub,1));return}const same=storeResults.get(q);if(same&&!same.safeBlocked&&(!same.needsRows||sub==='ai'||sub!=='all')){cancel();if(fromHash)route();else nav(href(q,sub,pg));return}if(pending?.q===q&&pending.sub===sub&&pending.fromHash===fromHash)return;cancel();const gate={q,sub,fromHash,ctl:new AbortController()};pending=gate;startMeter();
   try{const packet=await CoreAI.resultPacket(q,gate.ctl.signal);if(pending!==gate||gate.ctl.signal.aborted)return;ink.style.transition=reduce.matches?'none':'transform 100ms ease-out';ink.style.transform='scaleX(1)';if(!reduce.matches)await new Promise(res=>setTimeout(res,110));if(pending!==gate||gate.ctl.signal.aborted||fromHash&&CoreRoute.hash!==fromHash)return;
    keepRecord(same?Object.assign(same,{packet,needsRows:false}):{q,packet,chat:null,page:1,expanded:pg>1,idx:0,y:0});pending=null;if(fromHash)route();else nav(href(q,sub,pg));
   }catch(err){if(gate.ctl.signal.aborted||pending!==gate)return;pending=null;resetMeter();notice(staticPreview?'offline':'failed',()=>submit(q,sub,fromHash&&CoreRoute.hash===fromHash?fromHash:'',pg))}}
  let resolving='',missedID='';
- function gateRoute(params){const q=(params.get('q')||'').trim(),id=params.get('c'),sub=sub10(params),h=CoreRoute.hash,e=storeResults.get(q);if(sub!=='ai'&&sub!=='all'){if(!e)keepRecord({q,packet:{rows:[],picks:[]},chat:null,needsRows:true,page:Math.max(1,+params.get('p')||1),idx:0,y:0});return true}if(!q){CoreRoute.hash=sub==='ai'?'#/ai':'#/';return false}if(id&&/^[\w-]{1,95}$/.test(id)&&e?.chat?.id!==id&&missedID!==h){if(resolving!==h){resolving=h;void CoreAI.findContinued(id,q).then(c=>{if(resolving!==h||CoreRoute.hash!==h)return;resolving='';if(c){if(e){CoreAI.stopQuick(e.chat,true);e.chat=c}else keepRecord({q,chat:c,packet:{rows:[],picks:c.turns[0].sources||[]},needsRows:true,page:1,idx:0,y:0})}else missedID=h;route()})}return false}if(e&&(!e.needsRows||sub==='ai'))return true;if(!current){input.value=q;setLauncher(false);setSM(false)}void submit(q,sub,h,Number(params.get('p'))||1);return false}
+ function gateRoute(params){const q=(params.get('q')||'').trim(),id=params.get('c'),sub=sub10(params),h=CoreRoute.hash;if(q&&CoreSafeSearch.isBlockedQuery(q)){keepRecord({q,packet:{rows:[],picks:[]},chat:null,needsRows:false,safeBlocked:true,page:1,idx:0,y:0});return true}let e=storeResults.get(q);if(e?.safeBlocked&&!CoreSafeSearch.isBlockedQuery(q)){storeResults.delete(q);e=undefined}if(sub!=='ai'&&sub!=='all'){if(!e)keepRecord({q,packet:{rows:[],picks:[]},chat:null,needsRows:true,page:Math.max(1,+params.get('p')||1),idx:0,y:0});return true}if(!q){CoreRoute.hash=sub==='ai'?'#/ai':'#/';return false}if(id&&/^[\w-]{1,95}$/.test(id)&&e?.chat?.id!==id&&missedID!==h){if(resolving!==h){resolving=h;void CoreAI.findContinued(id,q).then(c=>{if(resolving!==h||CoreRoute.hash!==h)return;resolving='';if(c){if(e){CoreAI.stopQuick(e.chat,true);e.chat=c}else keepRecord({q,chat:c,packet:{rows:[],picks:c.turns[0].sources||[]},needsRows:true,page:1,idx:0,y:0})}else missedID=h;route()})}return false}if(e&&(!e.needsRows||sub==='ai'))return true;if(!current){input.value=q;setLauncher(false);setSM(false)}void submit(q,sub,h,Number(params.get('p'))||1);return false}
  function announce(s){$('#cs-announce').textContent=s}
  document.addEventListener('input',e=>{if([input,qbox,$('#lq')].includes(e.target)){if(pending)cancel();hideNotice()}},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pending){cancel();hideNotice()}});
@@ -6638,23 +7070,24 @@ const CoreSearch=(()=>{
  $('#cx-manage').onclick=blockManager;$('#cx-block-close').onclick=()=>$('#cx-blocklist').close();
  function results(e){closeMenu();const rows=visibleRows(e),n=rows.length,perPage=pageSize(n),pc=Math.max(1,Math.ceil(n/perPage));e.page=clamp(Math.round(e.page)||1,1,pc);$('#cs-total').textContent=n?num(n):'';if(e._safeHidden>0&&!e._safeNoticed){e._safeNoticed=true;feedback((T[lang]||T.en).trSafeHidden);}if(e.q&&!isSensitiveQuery(e.q)&&!e._histLogged&&n>0){e._histLogged=true;CoreSearchHistory.add({q:e.q,section:tab||'all',lang,count:n});}$('#cx-manage').hidden=!blocked.size&&!hiddenURLs.size;$('#cs-nohits').hidden=!!n;$('#cs-nohits').textContent=tx(e.packet.rows.length?'filtered':'noHits');const i=(e.page-1)*perPage,more=$('#at-moreweb');more.hidden=n<=collapsed(e);more.setAttribute('aria-expanded',String(!!e.expanded));more.textContent=e.expanded?Hub.L('عرض أقل','Show less'):tx('more');
   const act=(k,glyph,label)=>`<button type="button" role="menuitem" data-ra="${k}">${ico(glyph)}<span>${esc(tx(label))}</span></button>`;
-  $('#sr-web-list').innerHTML=rows.slice(i,i+(e.expanded?perPage:collapsed(e))).map((r,j)=>{const u=esc(r.url),host=esc(hostOf(r.url)),m='cx-opt-'+j,t='cx-act-'+j;return `<article class="cs-result" data-ri="${i+j}"><h3 dir="auto"><a href="${u}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a></h3><p dir="auto">${esc(r.snippet||tx('noDesc'))}</p><div class="cs-meta"><button class="cs-dots" type="button" aria-haspopup="menu" aria-label="${esc(tx('options')+' · '+r.title)}" aria-controls="${m}" aria-expanded="false">${ico('dots')}</button><div class="cs-menu" role="menu" id="${m}" hidden><a href="${u}" target="_blank" role="menuitem" rel="noopener noreferrer" title="${u}">${ico('globe')}<bdi>${host}</bdi></a>${act('copy','copy','copyLink')}${act('read','doc8','readPage')}${act('hide','minus','hideRow')}${act('block','ban','blockHost')}</div><button class="cx-ai-menu" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="${t}" aria-label="${esc(tx('tools')+' · '+r.title)}">${ico('spark')}<bdi>Core AI</bdi></button><div class="cs-menu cx-actions" role="menu" id="${t}" hidden>${act('summary','doc8','summary')}${act('article','pen8','article')}${act('deep','search','deep')}${act('ask','chat8','ask')}</div></div></article>`}).join('');
+  const favLabel=u=>CoreFavorites.has(u)?(isRtlLang()?'إزالة من المفضلة':'Remove from Favorites'):(isRtlLang()?'إضافة إلى المفضلة':'Add to Favorites');
+  $('#sr-web-list').innerHTML=rows.slice(i,i+(e.expanded?perPage:collapsed(e))).map((r,j)=>{const u=esc(r.url),host=esc(hostOf(r.url)),m='cx-opt-'+j,t='cx-act-'+j,isFav=CoreFavorites.has(r.url);return `<article class="cs-result${isFav?' is-favorited':''}" data-ri="${i+j}"><h3 dir="auto"><a href="${u}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a></h3><p dir="auto">${esc(r.snippet||tx('noDesc'))}</p><div class="cs-meta"><button class="cs-dots" type="button" aria-haspopup="menu" aria-label="${esc(tx('options')+' · '+r.title)}" aria-controls="${m}" aria-expanded="false">${ico('dots')}</button><div class="cs-menu" role="menu" id="${m}" hidden><a href="${u}" target="_blank" role="menuitem" rel="noopener noreferrer" title="${u}">${ico('globe')}<bdi>${host}</bdi></a><button type="button" role="menuitem" data-ra="fav">${ico('bookmark')}<span>${esc(favLabel(r.url))}</span></button>${act('copy','copy','copyLink')}${act('read','doc8','readPage')}${act('hide','minus','hideRow')}${act('block','ban','blockHost')}</div><button class="cx-ai-menu" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="${t}" aria-label="${esc(tx('tools')+' · '+r.title)}">${ico('spark')}<bdi>Core AI</bdi></button><div class="cs-menu cx-actions" role="menu" id="${t}" hidden>${act('summary','doc8','summary')}${act('article','pen8','article')}${act('deep','search','deep')}${act('ask','chat8','ask')}</div></div></article>`}).join('');
   const relHTML=Peeks11.relatedHTML(e);if(relHTML){const list=$('#sr-web-list'),nth=list.children[Math.min(4,list.children.length-1)];if(nth)nth.insertAdjacentHTML('afterend',relHTML)}else if(n)Peeks11.relatedFor(e,()=>{if(current===e&&tab==='all')results(e)});
   const pager=$('#cs-pages');pager.hidden=!e.expanded||!n;if(e.expanded&&n){const make=(k,l,s,disabled=false)=>`<button type="button" data-page="${k}" aria-label="${esc(l)}" ${disabled?'disabled':''} ${k===e.page&&!disabled?'aria-current="page"':''}>${s}</button>`;pager.innerHTML=make(e.page-1,tx('prevPage'),'<span class="sr-nextico">'+ico('left')+'</span>',e.page===1)+Array.from({length:pc},(_,j)=>make(j+1,tx('page')+' '+num(j+1),num(j+1))).join('')+make(e.page+1,tx('nextPage'),'<span class="sr-nextico">'+ico('arrow')+'</span>',e.page===pc)}else pager.replaceChildren()}
  async function copyLink(u){try{await navigator.clipboard.writeText(u);return true}catch{const a=document.createElement('textarea');a.value=u;a.style.cssText='position:fixed;left:-10000px;top:0';document.body.append(a);a.select();try{return document.execCommand('copy')}catch{return false}finally{a.remove()}}}
  function attachFromTool(row,kind){if(current&&tab==='all'){attachQueue={q:current.q,row,kind};nav(href(current.q,'ai',current.page))}else if(!AI.hidden){CoreAI.attachPage(row,kind);if(current&&tab==='ai')scrollTalk()}}
  function promoted(c){if(current?.chat!==c||tab!=='ai')return;const h=href(current.q,'ai',current.page);if(CoreRoute.hash!==h)try{CoreRoute.replaceState(h)}catch{CoreRoute.hash=h}}
- $('#sr-web-list').onclick=async ev=>{const b=ev.target.closest('button');if(!b||!current)return;const row=visibleRows(current)[Number(b.closest('[data-ri]')?.dataset.ri)];if(!row)return;if(b.hasAttribute('aria-controls')){const m=b.nextElementSibling,was=m===menu;closeMenu();if(!was){menu=m;m.hidden=false;b.setAttribute('aria-expanded','true');m.querySelector('a,button')?.focus({preventScroll:true})}return}const cmd=b.dataset.ra;if(!cmd)return;closeMenu(true);if(cmd==='read'){Reader11.go(row.url,CoreRoute.hash);return}if(cmd==='copy'){feedback(tx(await copyLink(row.url)?'copied':'copyFailed'));return}if(cmd==='hide'||cmd==='block'){const group=cmd==='hide'?hiddenURLs:blocked,v=cmd==='hide'?row.url:hostOf(row.url);group.add(v);flushFilters();feedback(tx(cmd==='hide'?'hideDone':'blockDone'),()=>{group.delete(v);flushFilters()});return}if(cmd==='ask'||cmd==='deep')attachFromTool(row,cmd);else void CoreAI.beginPage(row,cmd)};
+ $('#sr-web-list').onclick=async ev=>{const b=ev.target.closest('button');if(!b||!current)return;const row=visibleRows(current)[Number(b.closest('[data-ri]')?.dataset.ri)];if(!row)return;if(b.hasAttribute('aria-controls')){const m=b.nextElementSibling,was=m===menu;closeMenu();if(!was){menu=m;m.hidden=false;b.setAttribute('aria-expanded','true');m.querySelector('a,button')?.focus({preventScroll:true})}return}const cmd=b.dataset.ra;if(!cmd)return;closeMenu(true);if(cmd==='fav'){const res=CoreFavorites.toggle({kind:'web',url:row.url,title:row.title,subtitle:hostOf(row.url),snippet:row.snippet||'',route:CoreRoute.hash});results(current);feedback(res.added?(isRtlLang()?'تمت الإضافة إلى العناصر المفضلة':'Saved to Favorites'):(isRtlLang()?'تمت الإزالة من العناصر المفضلة':'Removed from Favorites'),()=>{CoreFavorites.toggle({kind:'web',url:row.url,title:row.title,subtitle:hostOf(row.url),snippet:row.snippet||'',route:CoreRoute.hash});results(current)});return}if(cmd==='read'){Reader11.go(row.url,CoreRoute.hash);return}if(cmd==='copy'){feedback(tx(await copyLink(row.url)?'copied':'copyFailed'));return}if(cmd==='hide'||cmd==='block'){const group=cmd==='hide'?hiddenURLs:blocked,v=cmd==='hide'?row.url:hostOf(row.url);group.add(v);flushFilters();feedback(tx(cmd==='hide'?'hideDone':'blockDone'),()=>{group.delete(v);flushFilters()});return}if(cmd==='ask'||cmd==='deep')attachFromTool(row,cmd);else void CoreAI.beginPage(row,cmd)};
  $('#sr-web-list').addEventListener('keydown',ev=>{if(!menu||!menu.contains(ev.target)||!['ArrowDown','ArrowUp','End','Home'].includes(ev.key))return;ev.preventDefault();const bs=[...menu.querySelectorAll('a,button')],i=bs.indexOf(document.activeElement);bs[ev.key==='Home'?0:ev.key==='End'?bs.length-1:(i+(ev.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()});
- Object.assign(lines,{ban:'<circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/>',minus:'<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>',doc8:'<path d="M5 3h10l4 4v14H5zm9 0v5h5M8 12h8m-8 4h6"/>',pen8:'<path d="m3 20 4-1 13-13-3-3L4 16zm11-14 3 3"/>',chat8:'<path d="M4 4h16v12H9l-5 4z"/>'});
+ Object.assign(lines,{ban:'<circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/>',minus:'<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>',doc8:'<path d="M5 3h10l4 4v14H5zm9 0v5h5M8 12h8m-8 4h6"/>',pen8:'<path d="m3 20 4-1 13-13-3-3L4 16zm11-14 3 3"/>',chat8:'<path d="M4 4h16v12H9l-5 4z"/>',bookmark:'<path d="M6 4.5h12a1.5 1.5 0 0 1 1.5 1.5v14.2L12 15.6l-7.5 4.6V6A1.5 1.5 0 0 1 6 4.5Z"/>'});
 
  function tidyInput(){const val=qbox.value.length>0;$('#sr-clear').hidden=!val;head.querySelector('.sr-searchline').hidden=!val}
  function closeHints(){const b=$('#sr-hints');b.hidden=true;hintIndex=-1;hintValues=[];qbox.setAttribute('aria-expanded','false');qbox.removeAttribute('aria-activedescendant')}
- function hints(){if(!current||document.activeElement!==qbox){closeHints();return}const raw=qbox.value.trim(),low=raw.toLocaleLowerCase();hintValues=[...new Set(CoreSafeSearch.filterQueries([...getRecent(),...TREND[lang]]).filter(v=>v!==raw&&(!low||v.toLocaleLowerCase().includes(low))))].slice(0,5);if(!hintValues.length){closeHints();return}const h=$('#sr-hints');hintIndex=-1;h.hidden=false;qbox.setAttribute('aria-expanded','true');qbox.removeAttribute('aria-activedescendant');h.innerHTML=hintValues.map((s,i)=>`<button type="button" role="option" id="sr-hint-${i}" aria-selected="false" data-hint="${i}">${ico(getRecent().includes(s)?'clock':'search')}<span dir="auto">${esc(s)}</span></button>`).join('')}
+ function hints(){if(!current||document.activeElement!==qbox){closeHints();return}const raw=qbox.value.trim(),low=raw.toLocaleLowerCase();hintValues=[...new Set(CoreSafeSearch.filterQueries([...getRecent(),...(CoreUserPrefs.get('trendingAutocomplete')?(TREND[lang]||TREND.en):[])]).filter(v=>v!==raw&&(!low||v.toLocaleLowerCase().includes(low))))].slice(0,5);if(!hintValues.length){closeHints();return}const h=$('#sr-hints');hintIndex=-1;h.hidden=false;qbox.setAttribute('aria-expanded','true');qbox.removeAttribute('aria-activedescendant');h.innerHTML=hintValues.map((s,i)=>`<button type="button" role="option" id="sr-hint-${i}" aria-selected="false" data-hint="${i}">${ico(getRecent().includes(s)?'clock':'search')}<span dir="auto">${esc(s)}</span></button>`).join('')}
  function submitHeader(value){const q=value.trim();if(!q){qbox.focus();return}if(!isSensitiveQuery(q)){setRecent([q,...getRecent().filter(s=>s!==q)]);CoreSearchHistory.add({q,section:tab||'all',lang});}input.value=q;closeHints();qbox.blur();if(tab==='images')Image11.search(q,'');else if(tab==='videos')Video11.search(q,'');else if(tab==='audio')Audio11.search(q,'');else if(tab==='islam')Islam11.search(q,'');else if(tab==='visual')nav(href(q,'visual',1));else void submit(q,tab==='ai'?'ai':'all')}
  $('#sr-form').onsubmit=e=>{e.preventDefault();submitHeader(hintIndex>=0?hintValues[hintIndex]:qbox.value)};qbox.oninput=()=>{tidyInput();hints()};qbox.onfocus=hints;qbox.onkeydown=e=>{if(e.key==='Escape'){closeHints();qbox.blur();return}if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submitHeader(hintIndex>=0?hintValues[hintIndex]:qbox.value);return}if(!['ArrowDown','ArrowUp'].includes(e.key)||!hintValues.length)return;e.preventDefault();hintIndex=hintIndex<0?(e.key==='ArrowDown'?0:hintValues.length-1):(hintIndex+(e.key==='ArrowDown'?1:-1)+hintValues.length)%hintValues.length;$('#sr-hints').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-selected',i===hintIndex?'true':'false'));qbox.setAttribute('aria-activedescendant','sr-hint-'+hintIndex)};
  $('#sr-hints').onmousedown=e=>e.preventDefault();$('#sr-hints').onclick=e=>{const b=e.target.closest('[data-hint]');if(b)submitHeader(hintValues[Number(b.dataset.hint)]||'')};$('#sr-clear').onclick=()=>{qbox.value='';tidyInput();qbox.focus();hints()};$('#sr-mic').onclick=()=>{closeHints();openVoice(qbox)};
- $('#sr-sign').onclick=()=>{const n=$('#sr-account-note');n.hidden=!n.hidden;$('#sr-sign').setAttribute('aria-expanded',String(!n.hidden))};function hideAccount(){$('#sr-account-note').hidden=true;$('#sr-sign').setAttribute('aria-expanded','false')}
+ function hideAccount(){const n=$('#sr-account-note');if(n)n.hidden=true;$('#sr-sign').setAttribute('aria-expanded','false')}
  document.addEventListener('pointerdown',e=>{if(!current)return;if(!e.target.closest('.sr-searchbox'))closeHints();if(!e.target.closest('.sr-account'))hideAccount()});document.addEventListener('focusin',e=>{if(current&&!e.target.closest('.sr-searchbox'))closeHints()});
 
  /* Intrinsic-height carousel. Scroll already consumed is added at the leading
@@ -6791,7 +7224,32 @@ const CoreSearch=(()=>{
  function leave(){detachImage11();Brief11.leave();Peeks11.leave();document.body.classList.remove('dir-on','vis-tab');$('#cs-vis-runway').hidden=true;$('#directory10').hidden=true;AtlasDesk.close();lastRowMark='';resetFocus();resolving='';attachQueue=null;clearFeedback();if($('#cx-blocklist').open)$('#cx-blocklist').close();if($('#p8-dialog').open)PageDesk.dismiss();cancel();hideNotice();routeKey++;if(current)CoreAI.stopQuick(current.chat);destroyDeck();restoreAI();current=null;tab='';head.hidden=true;lastText='';jumpRequested=false;closeHints();hideAccount();closeMenu();if(vEl.classList.contains('on'))closeVoice();document.body.classList.remove('sr-on','sr-context')}
  function scrollTalk(smoothly=true){if(tab!=='ai')return;const dest=slotTalk.getBoundingClientRect().top+scrollY-headH();window.scrollTo({top:Math.max(0,dest),behavior:smoothly&&!reduce.matches?'smooth':'instant'})}
  function show(params){const tick=++routeKey,q=(params.get('q')||'').trim(),e=storeResults.get(q);if(!e)return;resetFocus();if($('#p8-dialog').open)PageDesk.dismiss();cancel();hideNotice();const before=current,was=tab,next=sub10(params),n=visibleRows(e).length,pg=(next!=='all'&&next!=='ai')?e.page:clamp(parseInt(params.get('p'),10)||1,1,Math.max(1,Math.ceil(n/pageSize(n))));detachImage11();if(next!=='all'){Brief11.leave();Peeks11.leave()}if(before!==e){if(before)CoreAI.stopQuick(before.chat);destroyDeck();lastText=''}else haltMotion();const changedPage=e.page!==pg;current=e;tab=next;e.page=pg;if(pg>1)e.expanded=true;head.hidden=false;labels();qbox.value=q;tidyInput();closeHints();hideAccount();if(vEl.classList.contains('on'))closeVoice();$('#sr-page-title').textContent=tx('forQ')+' '+q;$('#sr-tab-ai').setAttribute('aria-current',next==='ai'?'page':'false');$('#sr-tab-all').setAttribute('aria-current',next==='all'?'page':'false');document.title=q+' · '+(next==='ai'?'Core AI':'Core');headH();
-  const directory=$('#directory10'),isDirectory=!['all','ai','images','videos','audio','visual','islam'].includes(next);document.body.classList.toggle('dir-on',isDirectory);document.body.classList.toggle('vis-tab',next==='visual');$('#cs-vis-runway').hidden=next!=='visual';directory.hidden=!isDirectory;$('#at-categories').setAttribute('aria-current',next==='categories'?'page':'false');head.querySelectorAll('.sr-tabs [data-st]').forEach(b=>{if(b.id!=='sr-tab-all')b.setAttribute('aria-current',b.dataset.st===next?'page':'false')});$('#at-categories').innerHTML=U9.I('layers')+'<span>'+esc(L9('التصنيفات','Categories'))+'</span>';const dlink=id=>id==='weather'?'#/weather'+(Hub.namedCity(q)?'?city='+encodeURIComponent(Hub.namedCity(q).name):''):id==='science'?'#/research'+(q?'?q='+encodeURIComponent(q):''):id==='all'&&!q?'#/':id==='ai'&&!q?'#/ai':href(q,id,e.page);qbox.placeholder=next==='images'?X11('Search images…'):next==='videos'?X11('Search videos…'):next==='audio'?X11('Search audio…'):next==='visual'?(lang==='ar'?'ابحث بالصور أو اكتب وصفًا…':'Visual search or describe image…'):next==='islam'?(lang==='ar'?'ابحث في القرآن والحديث والتفسير والفتاوى والأذكار…':'Search Quran, Hadith, Tafsir, Fatwa & Adhkar…'):tx('ph');$('#sr-visual').title=$('#sr-visual').ariaLabel=X11('Visual search');$('#sr-sign span:last-child').textContent=X11('Sign in');$('#sr-sign span:last-child').lang=lang;$('#sr-sign span:last-child').dir=head.dir;
+  let safeBlockEl=$('#cs-safesearch-block');
+  if(!safeBlockEl){safeBlockEl=document.createElement('section');safeBlockEl.id='cs-safesearch-block';safeBlockEl.className='cs-safeblock';safeBlockEl.hidden=true;view.prepend(safeBlockEl);}
+  if(q&&CoreSafeSearch.isBlockedQuery(q)){
+    if(was==='ai')CoreAI.stopQuick(e.chat);
+    destroyDeck();sceneHome.after(scene);scene.hidden=true;
+    AI.hidden=true;restoreAI();all.hidden=true;$('#sr-overview').hidden=true;$('#directory10').hidden=true;$('#cs-vis-runway').hidden=true;
+    document.body.classList.remove('dir-on','vis-tab');
+    const rtl=isRtlLang();
+    safeBlockEl.dir=rtl?'rtl':'ltr';
+    safeBlockEl.innerHTML=`<div class="cs-safeblock-card" role="status" aria-live="polite">
+      <div class="cs-safeblock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6.2v5.4c0 5 3.3 8.5 7.5 9.9 4.2-1.4 7.5-4.9 7.5-9.9V6.2L12 3Z"/><path d="M9.5 12.2 11.2 14l3.6-3.8"/></svg></div>
+      <div class="cs-safeblock-body">
+        <h2>${rtl?'تم تقييد هذا البحث بواسطة البحث الآمن':'This search has been restricted by SafeSearch'}</h2>
+        <p>${rtl?'تم إخفاء النتائج ونوافذ البحث لأن ميزة «البحث الآمن» مضبوطة على وضع «فلترة» لمنع المحتوى الفاضح أو المخصّص للبالغين.':'Search results and search windows are hidden because SafeSearch is set to Filter explicit and adult content.'}</p>
+        <div class="cs-safeblock-actions">
+          <a class="cs-safeblock-btn primary" href="#/safesearch">${rtl?'إعدادات البحث الآمن':'SafeSearch settings'}</a>
+          <a class="cs-safeblock-btn" href="#/">${rtl?'العودة إلى الرئيسية':'Back to Home'}</a>
+        </div>
+      </div>
+    </div>`;
+    safeBlockEl.hidden=false;
+    head.querySelectorAll('.sr-tabs [data-st]').forEach(b=>{if(b.id!=='sr-tab-all')b.setAttribute('aria-current',b.dataset.st===next?'page':'false')});
+    return;
+  }
+  safeBlockEl.hidden=true;scene.hidden=false;
+  const directory=$('#directory10'),isDirectory=!['all','ai','images','videos','audio','visual','islam'].includes(next);document.body.classList.toggle('dir-on',isDirectory);document.body.classList.toggle('vis-tab',next==='visual');$('#cs-vis-runway').hidden=next!=='visual';directory.hidden=!isDirectory;$('#at-categories').setAttribute('aria-current',next==='categories'?'page':'false');head.querySelectorAll('.sr-tabs [data-st]').forEach(b=>{if(b.id!=='sr-tab-all')b.setAttribute('aria-current',b.dataset.st===next?'page':'false')});$('#at-categories').innerHTML=U9.I('layers')+'<span>'+esc(L9('التصنيفات','Categories'))+'</span>';const dlink=id=>id==='weather'?'#/weather'+(Hub.namedCity(q)?'?city='+encodeURIComponent(Hub.namedCity(q).name):''):id==='science'?'#/research'+(q?'?q='+encodeURIComponent(q):''):id==='all'&&!q?'#/':id==='ai'&&!q?'#/ai':href(q,id,e.page);qbox.placeholder=next==='images'?X11('Search images…'):next==='videos'?X11('Search videos…'):next==='audio'?X11('Search audio…'):next==='visual'?(lang==='ar'?'ابحث بالصور أو اكتب وصفًا…':'Visual search or describe image…'):next==='islam'?(lang==='ar'?'ابحث في القرآن والحديث والتفسير والفتاوى والأذكار…':'Search Quran, Hadith, Tafsir, Fatwa & Adhkar…'):tx('ph');$('#sr-visual').title=$('#sr-visual').ariaLabel=X11('Visual search');const srSignLbl=$('#sr-sign span:last-child');if(srSignLbl&&!$('#sr-sign').dataset.coreAvatarActive){srSignLbl.textContent=X11('Sign in');srSignLbl.lang=lang;srSignLbl.dir=head.dir;}window.CoreAuth?.syncButtons?.();
   if(next==='images'){if(was==='ai')CoreAI.stopQuick(e.chat);destroyDeck();sceneHome.after(scene);AI.hidden=true;restoreAI();all.hidden=true;$('#sr-overview').hidden=true;const c=Image11.open(e,params);if(q){$('#im-deck-slot').append(scene);orderEnginesForTab();makeDeck({q,sc:c.sc,idx:c.doc.idx||0,packet:e.packet});$('#cs-window-title').textContent=X11('Search windows')+' · '+X11('Images')}requestAnimationFrame(()=>{if(routeKey===tick){drive(c.doc.y||0);measureSoon()}});return}
   if(next==='videos'){if(was==='ai')CoreAI.stopQuick(e.chat);destroyDeck();sceneHome.after(scene);AI.hidden=true;restoreAI();all.hidden=true;$('#sr-overview').hidden=true;const c=Video11.open(e,params,(slot,st)=>{if(!slot)return;slot.append(scene);orderEnginesForTab();makeDeck({q:st.q||q,idx:st.doc.idx||0,packet:e.packet});$('#cs-window-title').textContent=tx('windows')+' · '+tx('videos')});requestAnimationFrame(()=>{if(routeKey===tick){drive(c.doc.y||0);measureSoon()}});return}
   if(next==='audio'){if(was==='ai')CoreAI.stopQuick(e.chat);destroyDeck();sceneHome.after(scene);AI.hidden=true;restoreAI();all.hidden=true;$('#sr-overview').hidden=true;const c=Audio11.open(e,params,(slot,st)=>{if(!slot)return;slot.append(scene);orderEnginesForTab();makeDeck({q:st.q||q,idx:st.doc.idx||0,packet:e.packet});$('#cs-window-title').textContent=tx('windows')+' · '+tx('audio')});requestAnimationFrame(()=>{if(routeKey===tick){drive(c.doc.y||0);measureSoon()}});return}

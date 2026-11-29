@@ -1,52 +1,123 @@
-<!doctype html>
-<html lang="en" dir="ltr" data-core-base="/">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>Core — signing in</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تسجيل الدخول — Core</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
 <style>
-  html,body{height:100%}
-  body{margin:0;display:grid;place-items:center;background:#fff;color:#0b143c;
-       font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-  .dot{width:26px;height:26px;border-radius:50%;border:2px solid #dbe3f5;border-top-color:#2f6bff;
-       animation:spin .8s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  @media (prefers-reduced-motion:reduce){.dot{animation:none;border-top-color:#dbe3f5}}
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f8f9fa;color:#1f1f1f;overflow:hidden}
+@media(prefers-color-scheme:dark){body{background:#1b1b1f;color:#e3e3e8}}
+.top-bar{position:fixed;inset:0 0 auto 0;height:3.5px;background:rgba(23,118,250,.16);overflow:hidden;z-index:20}
+.top-bar::after{content:"";position:absolute;inset:0 auto 0 0;width:42%;background:linear-gradient(90deg,#1776fa,#4285f4,#25b243);border-radius:99px;animation:slide 1.15s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes slide{0%{transform:translateX(-115%)}100%{transform:translateX(330%)}}
+.box{text-align:center;padding:32px 28px;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.mark{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(23,118,250,.18))}
+.msg{margin:0;font-size:15px;font-weight:500;opacity:.86;line-height:1.6}
+.retry{display:none;margin-top:6px;padding:9px 20px;border-radius:999px;background:#1776fa;color:#fff;text-decoration:none;font-size:14px;font-weight:600}
 </style>
 </head>
 <body>
-<div class="dot" role="status" aria-label="Signing in"></div>
-<script defer src="/assets/js/core-auth.js?v=0.2.6"></script>
+<div class="top-bar" id="bar"></div>
+<div class="box">
+  <img class="mark" src="/assets/img/core-c.png" alt="Core" width="54" height="54">
+  <p class="msg" id="msg">جارٍ إكمال تسجيل الدخول إلى حسابك على Core…</p>
+  <a class="retry" id="back" href="/">العودة إلى Core</a>
+</div>
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  'use strict';
-  var params = new URLSearchParams(window.location.search);
-  var code = params.get('code');
-  var state = params.get('state');
-  var base = (window.CORE_ENGINE && window.CORE_ENGINE.base) || '';
-  var key = 'core.token';
+(async () => {
+  const E = window.CORE_ENGINE;
+  const ENGINE_BASE = (typeof E === 'string' ? E : (E && E.base)) || 'https://core-engine.yhy878201.workers.dev';
+  const PALETTE = ['#7b1fa2','#1976d2','#00796b','#e65100','#5d4037','#c2185b','#303f9f'];
+  const msg = document.getElementById('msg');
+  const bar = document.getElementById('bar');
+  const back = document.getElementById('back');
+  const p = new URLSearchParams(location.search);
+  const code = p.get('code');
+  const state = p.get('state');
 
-  function home() { window.location.replace('/'); }
+  const pickColor = (seed) => {
+    let h = 0;
+    const s = String(seed || 'core');
+    for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    return PALETTE[Math.abs(h) % PALETTE.length];
+  };
 
-  if (!code || !state || !base) { home(); return; }
+  const upsertAccount = (userObj, token) => {
+    const u = userObj && typeof userObj === 'object' ? userObj : {};
+    const rawUser = String(u.username || u.handle || u.login || u.email || u.id || '').trim();
+    const cleanUsername = rawUser.replace(/@.*$/, '').replace(/^@+/, '') || ('user_' + Date.now().toString(36).slice(-4));
+    const id = String(u.id || u.sub || cleanUsername).trim();
+    const name = String(u.name || u.displayName || u.fullName || cleanUsername || 'Core User').trim();
+    const avatar = String(u.avatar || u.picture || u.photo || u.avatarUrl || u.avatar_url || u.image || u.photoURL || '').trim();
+    let list = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem('core.accounts.v1') || '[]');
+      if (Array.isArray(parsed)) list = parsed;
+    } catch {}
+    const idx = list.findIndex(a => a && (a.id === id || (a.username && a.username.toLowerCase() === cleanUsername.toLowerCase())));
+    const entry = {
+      id,
+      username: cleanUsername,
+      name,
+      avatar,
+      color: (idx >= 0 && list[idx].color) ? list[idx].color : pickColor(id || cleanUsername),
+      token,
+      lastActiveAt: Date.now()
+    };
+    if (idx >= 0) list[idx] = Object.assign({}, list[idx], entry);
+    else list.unshift(entry);
+    localStorage.setItem('core.accounts.v1', JSON.stringify(list.slice(0, 12)));
+    localStorage.setItem('core.activeAccountId', id);
+    localStorage.setItem('core.token', token);
+  };
 
-  fetch(base + '/v1/auth/core-account/exchange', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ code: code, state: state }),
-    credentials: 'omit',
-    mode: 'cors'
-  })
-    .then(function (res) { return res.ok ? res.json() : null; })
-    .then(function (data) {
-      if (!data || !data.token) { home(); return; }
-      try { localStorage.setItem(key, data.token); } catch (e) { /* private mode */ }
-      var next = typeof data.next === 'string' && data.next.charAt(0) === '/' ? data.next : '/';
-      window.location.replace(next);
-    })
-    .catch(home);
-});
+  if (!code || !state) {
+    bar.style.display = 'none';
+    msg.textContent = 'رابط تسجيل الدخول غير مكتمل.';
+    back.style.display = 'inline-block';
+    return;
+  }
+
+  try {
+    const r = await fetch(ENGINE_BASE + '/v1/auth/core-account/exchange', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, state })
+    });
+    const data = await r.json().catch(() => null);
+    if (!r.ok || !data || !data.token) {
+      bar.style.display = 'none';
+      msg.textContent = 'تعذّر إكمال تسجيل الدخول. يرجى المحاولة مرة أخرى.';
+      back.style.display = 'inline-block';
+      return;
+    }
+
+    let profile = data.user || null;
+    if (!profile) {
+      try {
+        const meRes = await fetch(ENGINE_BASE + '/v1/me', {
+          headers: { 'Authorization': 'Bearer ' + data.token }
+        });
+        const meJson = await meRes.json().catch(() => null);
+        if (meRes.ok && meJson && meJson.user) profile = meJson.user;
+      } catch {}
+    }
+
+    upsertAccount(profile || {}, data.token);
+    const next = (typeof data.next === 'string' && data.next.startsWith('/')) ? data.next : '/';
+    location.replace(next);
+  } catch {
+    bar.style.display = 'none';
+    msg.textContent = 'حدث خطأ في الاتصال بالخادم.';
+    back.style.display = 'inline-block';
+  }
+})();
 </script>
 </body>
 </html>
