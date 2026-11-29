@@ -1,6 +1,6 @@
 {
   "name": "core-site",
-  "version": "0.1.14",
+  "version": "0.1.16",
   "private": true,
   "description": "Core \u2014 static site package",
   "scripts": {

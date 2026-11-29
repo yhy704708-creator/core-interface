@@ -2,31 +2,37 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تسجيل الدخول — Core</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png?v=0.1.16">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=0.1.16">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=0.1.16">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark}
+:root{color-scheme:light dark;--bg:#f0f4f9;--card:#ffffff;--ink:#1f1f1f;--sub:#444746;--accent:#0b57d0;--bar-bg:#d3e3fd}
+@media(prefers-color-scheme:dark){:root{--bg:#131314;--card:#1e1f20;--ink:#e3e3e3;--sub:#c4c7c5;--accent:#a8c7fa;--bar-bg:#1f3760}}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f8f9fa;color:#1f1f1f;overflow:hidden}
-@media(prefers-color-scheme:dark){body{background:#1b1b1f;color:#e3e3e8}}
-.top-bar{position:fixed;inset:0 0 auto 0;height:3.5px;background:rgba(23,118,250,.16);overflow:hidden;z-index:20}
-.top-bar::after{content:"";position:absolute;inset:0 auto 0 0;width:42%;background:linear-gradient(90deg,#1776fa,#4285f4,#25b243);border-radius:99px;animation:slide 1.15s cubic-bezier(.4,0,.2,1) infinite}
-@keyframes slide{0%{transform:translateX(-115%)}100%{transform:translateX(330%)}}
-.box{text-align:center;padding:32px 28px;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:14px}
-.mark{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(23,118,250,.18))}
-.msg{margin:0;font-size:15px;font-weight:500;opacity:.86;line-height:1.6}
-.retry{display:none;margin-top:6px;padding:9px 20px;border-radius:999px;background:#1776fa;color:#fff;text-decoration:none;font-size:14px;font-weight:600}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;font-family:"IBM Plex Sans Arabic","Figtree",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+.card{position:relative;width:min(100%,410px);background:var(--card);border-radius:28px;padding:44px 36px 38px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,.06)}
+@media(prefers-color-scheme:dark){.card{box-shadow:0 18px 48px rgba(0,0,0,.42)}}
+.top-bar{position:absolute;inset:0 0 auto 0;height:4px;background:var(--bar-bg);overflow:hidden}
+.top-bar::after{content:"";position:absolute;inset:0 auto 0 0;width:44%;background:linear-gradient(90deg,#1776fa,#25b243,#ff9f03,#e3511a);border-radius:99px;animation:slide 1.15s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes slide{0%{transform:translateX(-120%)}100%{transform:translateX(330%)}}
+.mark{width:52px;height:52px;object-fit:contain;margin-bottom:2px}
+.title{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em}
+.msg{margin:0;font-size:14.5px;font-weight:400;color:var(--sub);line-height:1.65}
+.retry{display:none;margin-top:8px;height:40px;padding:0 24px;border-radius:999px;background:var(--accent);color:var(--bg);text-decoration:none;font-size:14px;font-weight:600;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
-<div class="top-bar" id="bar"></div>
-<div class="box">
-  <img class="mark" src="/assets/img/core-c.png" alt="Core" width="54" height="54">
-  <p class="msg" id="msg">جارٍ إكمال تسجيل الدخول إلى حسابك على Core…</p>
+<div class="card">
+  <div class="top-bar" id="bar"></div>
+  <img class="mark" src="/assets/img/core-c.png?v=0.1.16" alt="Core" width="52" height="52">
+  <h1 class="title">حساب Core</h1>
+  <p class="msg" id="msg">جارٍ التحقّق وتأمين جلستك…</p>
   <a class="retry" id="back" href="/">العودة إلى Core</a>
 </div>
 <script>
@@ -80,7 +86,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:syste
   if (!code || !state) {
     bar.style.display = 'none';
     msg.textContent = 'رابط تسجيل الدخول غير مكتمل.';
-    back.style.display = 'inline-block';
+    back.style.display = 'inline-flex';
     return;
   }
 
@@ -94,7 +100,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:syste
     if (!r.ok || !data || !data.token) {
       bar.style.display = 'none';
       msg.textContent = 'تعذّر إكمال تسجيل الدخول. يرجى المحاولة مرة أخرى.';
-      back.style.display = 'inline-block';
+      back.style.display = 'inline-flex';
       return;
     }
 
@@ -115,7 +121,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:syste
   } catch {
     bar.style.display = 'none';
     msg.textContent = 'حدث خطأ في الاتصال بالخادم.';
-    back.style.display = 'inline-block';
+    back.style.display = 'inline-flex';
   }
 })();
 </script>

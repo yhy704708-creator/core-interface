@@ -4,7 +4,7 @@
 const SITE = Object.freeze({
   name: 'Core',
   tagline: 'Search, ask and read in one place',
-  version: '0.1.14',
+  version: '0.1.16',
   locale: 'en',
   locales: ['en', 'ar', 'fr', 'es', 'de', 'it', 'pt', 'tr', 'ja', 'zh', 'ru', 'hi', 'ur', 'fa', 'id', 'ms', 'bn', 'ko', 'nl', 'pl', 'sv', 'sw'],
   url: 'https://core.kz.ci',
@@ -1562,7 +1562,8 @@ const CoreSearchHistory = (() => {
       return { skipped: true, pendingCount: pending.length, nextSyncAt: meta.nextSyncAt };
     }
     for(const fn of syncListeners){ try{ await fn({ scope, entries: pending, token }); }catch{} }
-    const engine = window.CORE_ENGINE || 'https://core-engine.yhy878201.workers.dev';
+    const _ce = window.CORE_ENGINE;
+    const engine = ((typeof _ce === 'string' ? _ce : (_ce && _ce.base)) || 'https://core-engine.yhy878201.workers.dev').replace(/\/+$/, '');
     if(token && pending.length && !/^(file|content|blob):$/i.test(location.protocol)){
       try{
         const res = await fetch(engine + '/v1/history/sync', {
