@@ -2743,3 +2743,20 @@ body[data-safesearch="blur"] .vd-player-fallback img {
 .core-acct-switcher.is-open .core-switcher-body { overflow: visible; }
 .core-acct-sheet { padding-bottom: env(safe-area-inset-bottom, 0px); }
 .core-acct-scroll > * { flex: none; }
+
+/* Nothing in the header may break into two lines, and on a narrow phone the
+   type shrinks instead. */
+.signin, .signin span, #sr-sign, #sr-sign span { white-space: nowrap !important; }
+.signin { flex: none; }
+@media (max-width: 520px) {
+  .signin { height: 38px; padding: 0 12px; gap: 6px; font-size: 12px; }
+  .signin svg { width: 16px; height: 16px; }
+  .signin span { font-size: 12px !important; }
+  #langBtn, .lw, .lw span, #l1, #l2 { font-size: 12px; }
+  .lw { gap: 4px; }
+}
+@media (max-width: 380px) {
+  .signin { height: 34px; padding: 0 10px; gap: 4px; }
+  .signin span { font-size: 11px !important; }
+  #l1, .lw b { display: none; }
+}

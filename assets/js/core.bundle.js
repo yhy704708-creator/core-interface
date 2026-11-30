@@ -897,7 +897,7 @@ const GRADS = [
 /* Core 11 • searchable locale catalog. Missing unported specialist copy falls back to English. */
 ;
 /* --- modules/app/01-locale.js --- */
-const Locale11=(()=>{const codes=['en','ar','fr','es','de','it','pt','tr','ja','zh','ru','hi','ur','fa','id','ms','bn','ko','nl','pl','sv','sw'],names=['English','العربية','Français','Español','Deutsch','Italiano','Português','Türkçe','日本語','简体中文','Русский','हिन्दी','اردو','فارسی','Bahasa Indonesia','Bahasa Melayu','বাংলা','한국어','Nederlands','Polski','Svenska','Kiswahili'];const table=new Map();for(const line of `Search|بحث|Rechercher|Buscar|Suchen|Cerca|Pesquisar|Ara|検索|搜索
+const Locale11=(()=>{const codes=['en','ar','fr','es','de','it','pt','tr','ja','zh','ru','hi','ur','fa','id','ms','bn','ko','nl','pl','sv','sw'],names=['English','عربي','Français','Español','Deutsch','Italiano','Português','Türkçe','日本語','简体中文','Русский','हिन्दी','اردو','فارسی','Bahasa Indonesia','Bahasa Melayu','বাংলা','한국어','Nederlands','Polski','Svenska','Kiswahili'];const table=new Map();for(const line of `Search|بحث|Rechercher|Buscar|Suchen|Cerca|Pesquisar|Ara|検索|搜索
 Search across Core…|ابحث في كور…|Rechercher dans Core…|Buscar en Core…|Core durchsuchen…|Cerca in Core…|Pesquisar no Core…|Core’da ara…|Core で検索…|在 Core 中搜索…
 Search images…|ابحث عن صور…|Rechercher des images…|Buscar imágenes…|Bilder suchen…|Cerca immagini…|Pesquisar imagens…|Görsel ara…|画像を検索…|搜索图片…
 Images|صور|Images|Imágenes|Bilder|Immagini|Imagens|Görseller|画像|图片
