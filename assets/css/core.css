@@ -15,7 +15,7 @@
   --bar:linear-gradient(180deg,rgba(255,255,255,.88),rgba(245,248,255,.7));
   --dock:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.2));
   --shadow:0 12px 40px rgba(52,72,150,.13);--tile:linear-gradient(180deg,#fff,#f5f7ff);
-  --font:'Figtree','IBM Plex Sans Arabic',system-ui,sans-serif;
+  --font:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif;
 }
 [data-mode=dark]{
   --bg:#0b0f24;--wash1:rgba(70,90,220,.28);--wash2:rgba(140,70,220,.22);
