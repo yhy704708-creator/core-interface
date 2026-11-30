@@ -2000,3 +2000,48 @@
     try { localStorage.setItem('core:safesearch:at', String(Math.floor(Date.now() / 1000))); } catch (e) { /* private mode */ }
   });
 })();
+
+/* Settings changed here are stamped, so the next sync knows whether the browser
+   or Core Account has the newer value. Language counts as a setting too. */
+(function () {
+  'use strict';
+  function stamp() {
+    try { localStorage.setItem('core:settings:at', String(Math.floor(Date.now() / 1000))); } catch (e) { /* private mode */ }
+  }
+  window.addEventListener('core-safesearch-change', stamp);
+  var lang = window.CoreLang;
+  if (lang && lang.set) {
+    window.CoreLang = {
+      get: lang.get,
+      list: lang.list,
+      isRtl: lang.isRtl,
+      set: function (code) { var ok = lang.set(code); if (ok) stamp(); return ok; }
+    };
+  }
+})();
+
+/* Silent sign-in: a returning visitor who still has a Core Account session is
+   signed in without pressing anything. Tried once per browser session, skipped
+   on a first ever visit, and backed off for a day after a refusal. */
+(function () {
+  'use strict';
+  try {
+    var seen = localStorage.getItem('core:visited');
+    localStorage.setItem('core:visited', '1');
+    if (!seen) return;
+    if (localStorage.getItem('core.token')) return;
+    if (sessionStorage.getItem('core:silent:tried')) return;
+    if (Date.now() < Number(localStorage.getItem('core:silent:until') || 0)) return;
+    sessionStorage.setItem('core:silent:tried', '1');
+    var engine = window.CORE_ENGINE;
+    engine = (typeof engine === 'string' ? engine : (engine && engine.base)) || 'https://core-engine.yhy878201.workers.dev';
+    fetch(String(engine).replace(/\/+$/, '') + '/v1/auth/core-account/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ next: location.pathname + location.search, prompt: 'none' })
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && d.url) location.href = d.url; })
+      .catch(function () { /* stay signed out */ });
+  } catch (e) { /* private mode */ }
+})();

@@ -1315,8 +1315,10 @@ body.core-sheet-open { overflow: hidden; }
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
-  padding: 58px 18px 18px;
+  padding: 58px 18px calc(18px + env(safe-area-inset-bottom, 0px));
   animation: coreFadeIn .16s ease;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .core-sheet-backdrop[data-side="left"] {
   justify-content: flex-start;
@@ -1327,7 +1329,7 @@ body.core-sheet-open { overflow: hidden; }
 .core-acct-sheet {
   direction: ltr;
   width: min(100%, 408px);
-  max-height: min(88svh, 760px);
+  max-height: min(88svh, calc(100svh - 76px), 760px);
   background: var(--m3-sheet-bg);
   color: var(--m3-ink);
   border-radius: 28px;
@@ -1362,8 +1364,9 @@ body.core-sheet-open { overflow: hidden; }
   }
   .core-acct-sheet {
     width: 100%;
-    max-height: 94svh;
+    max-height: min(94svh, calc(100svh - 12px));
     border-radius: 28px 28px 0 0;
+    margin-bottom: env(safe-area-inset-bottom, 0px);
     animation: coreSheetSlideUp .26s var(--m3-ease);
   }
 }
