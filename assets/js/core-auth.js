@@ -4,7 +4,7 @@
 (() => {
   'use strict';
 
-  const ACCOUNT_URL = 'https://core-account.yhy704708.workers.dev/account';
+  const ACCOUNT_URL = 'https://account.core.kz.ci/#/accounts';
   const getEngineBase = () => {
     const E = window.CORE_ENGINE;
     return (typeof E === 'string' ? E : (E && E.base)) || 'https://core-engine.yhy878201.workers.dev';
@@ -247,10 +247,14 @@
       const res = await fetch(getEngineBase() + '/v1/auth/core-account/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ next: nextPath, prompt: addAccount ? 'select_account' : undefined })
+        body: JSON.stringify({ next: nextPath, prompt: 'none' })
       });
       const data = await res.json().catch(() => null);
       if (res.ok && data && data.url) {
+        if (addAccount) {
+          location.href = ACCOUNT_URL + '?next=' + encodeURIComponent(data.url);
+          return;
+        }
         location.href = data.url;
         return;
       }
@@ -692,7 +696,7 @@
     if (addBtn) addBtn.onclick = () => startLogin({ addAccount: true });
 
     const mngBtn = accountSheetEl.querySelector('[data-manage-device]');
-    if (mngBtn) mngBtn.onclick = () => { manageMode = !manageMode; renderAccountSheet(); };
+    if (mngBtn) mngBtn.onclick = () => { closeAccountSheet(); location.href = ACCOUNT_URL; };
 
     accountSheetEl.querySelectorAll('[data-switch-id]').forEach(b => {
       b.onclick = () => {
@@ -2028,9 +2032,9 @@
   try {
     localStorage.setItem('core:visited', '1');
     if (localStorage.getItem('core.token')) return;
-    if (sessionStorage.getItem('core:silent:tried')) return;
-    if (Date.now() < Number(localStorage.getItem('core:silent:until') || 0)) return;
-    sessionStorage.setItem('core:silent:tried', '1');
+    var last = Number(localStorage.getItem('core:silent:at') || 0);
+    if (Date.now() - last < 2 * 3600 * 1000) return;   // at most once every two hours
+    localStorage.setItem('core:silent:at', String(Date.now()));
     var engine = window.CORE_ENGINE;
     engine = (typeof engine === 'string' ? engine : (engine && engine.base)) || 'https://core-engine.yhy878201.workers.dev';
     fetch(String(engine).replace(/\/+$/, '') + '/v1/auth/core-account/start', {

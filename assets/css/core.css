@@ -2760,3 +2760,13 @@ body[data-safesearch="blur"] .vd-player-fallback img {
   .signin span { font-size: 11px !important; }
   #l1, .lw b { display: none; }
 }
+
+/* One button size everywhere: home, images, Islamic, results, subpages. */
+@media (max-width: 520px) {
+  .core-sub-authbtn, .core-util-auth, #sr-sign { height: 38px; padding: 0 12px; gap: 6px; font-size: 12px; }
+  .core-sub-authbtn span, .core-util-auth span, #sr-sign span { font-size: 12px !important; white-space: nowrap !important; }
+}
+@media (max-width: 380px) {
+  .core-sub-authbtn, .core-util-auth, #sr-sign { height: 34px; padding: 0 10px; gap: 4px; }
+  .core-sub-authbtn span, .core-util-auth span, #sr-sign span { font-size: 11px !important; }
+}
