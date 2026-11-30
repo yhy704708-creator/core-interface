@@ -1974,7 +1974,7 @@
       tile.href = ACCOUNT_PAGE;
       grid.insertBefore(tile, grid.firstChild);
     }
-    var html = '<span class="tile">' + icon(activeAccount()) + '</span><span>' + (isArabic() ? 'حسابي' : 'My account') + '</span>';
+    var html = '<span class="tile">' + icon(activeAccount()) + '</span><span>' + (isArabic() ? 'الحساب' : 'Account') + '</span>';
     if (tile.innerHTML !== html) tile.innerHTML = html;
   }
 
@@ -2026,9 +2026,7 @@
 (function () {
   'use strict';
   try {
-    var seen = localStorage.getItem('core:visited');
     localStorage.setItem('core:visited', '1');
-    if (!seen) return;
     if (localStorage.getItem('core.token')) return;
     if (sessionStorage.getItem('core:silent:tried')) return;
     if (Date.now() < Number(localStorage.getItem('core:silent:until') || 0)) return;

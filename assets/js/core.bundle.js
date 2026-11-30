@@ -435,7 +435,7 @@ const CorePage = (() => {
 })();
 ;
 /* --- modules/i18n/en.js --- */
-const T_EN = {apps:'Apps',about:'About Core',ph:'Search across Core…',more:'More',back:'Back',cats:'Categories',islamic:'Islamic Search',
+const T_EN = {signIn:'Sign in',apps:'Apps',about:'About Core',ph:'Search across Core…',more:'More',back:'Back',cats:'Categories',islamic:'Islamic Search',
   wTitle:'Welcome to Core',wSub:'One ecosystem. Endless possibilities.',learn:'Learn More',
   aboutT:'About Core',aboutLead:'Core is a young technology startup. Today it offers a working search service, with additional services in active development.',
   c1t:'Core OS',c1d:'Our first product in the works is an operating system called Core OS, coming in the future.',
@@ -556,7 +556,7 @@ const T_EN = {apps:'Apps',about:'About Core',ph:'Search across Core…',more:'Mo
   rsRelImg:'Scientific images',rsRelVid:'Scientific videos',rsRelBook:'Scientific books',rsRelData:'Related datasets',rsRelPapers:'Related research'};
 ;
 /* --- modules/i18n/ar.js --- */
-const T_AR = {apps:'التطبيقات',about:'عن كور',ph:'ابحث في كور…',more:'المزيد',back:'رجوع',cats:'التصنيفات',islamic:'البحث الإسلامي',
+const T_AR = {signIn:'تسجيل الدخول',apps:'التطبيقات',about:'عن كور',ph:'ابحث في كور…',more:'المزيد',back:'رجوع',cats:'التصنيفات',islamic:'البحث الإسلامي',
   wTitle:'مرحبًا بك في كور',wSub:'منظومة واحدة. إمكانيات بلا حدود.',learn:'اعرف المزيد',
   aboutT:'عن Core',aboutLead:'Core شركة تقنية ناشئة. تقدّم اليوم خدمة بحث تعمل فعلاً، ومعها خدمات أخرى قيد التطوير.',
   c1t:'كور OS',c1d:'أول منتج نعمل عليه هو نظام تشغيل اسمه كور OS، وسيصدر مستقبلًا.',

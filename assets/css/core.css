@@ -2726,3 +2726,20 @@ body[data-safesearch="blur"] .vd-player-fallback img {
 .app .tile .core-acct-tile-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 .app .tile .core-acct-tile-letter { width: 100%; height: 100%; display: grid; place-items: center; border-radius: inherit;
   background: var(--av-bg, #1776fa); color: #fff; font-weight: 600; font-size: 1.35em; line-height: 1; text-transform: uppercase; letter-spacing: 0; }
+
+/* Buttons and labels stay on one line; the type shrinks instead of wrapping. */
+.signin, .signin span, #sr-sign, #sr-sign span { white-space: nowrap; }
+.signin span { font-size: clamp(11px, 2.9vw, 13px); letter-spacing: 0; }
+.lw, .lw span, .lw b, #l1, #l2 { white-space: nowrap; }
+.lw span { display: inline-flex; align-items: center; gap: 4px; }
+#l2 { font-size: clamp(11px, 3vw, 13px); }
+
+/* Messages: one line, smaller, never stacked. */
+.core-toast, .core-toast *, [class*="toast"] { white-space: nowrap; }
+[class*="toast"] { font-size: clamp(11px, 3vw, 13px); }
+
+/* The account switcher opens fully: no row is cut, the sheet scrolls instead. */
+.core-acct-switcher.is-open,
+.core-acct-switcher.is-open .core-switcher-body { overflow: visible; }
+.core-acct-sheet { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.core-acct-scroll > * { flex: none; }
