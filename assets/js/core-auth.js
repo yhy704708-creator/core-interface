@@ -1928,3 +1928,66 @@
     void boot();
   }
 })();
+
+/* Account tile in the apps grid.
+   Built with the same markup the grid itself renders (.app > .tile + label),
+   so the design stays exactly as it is. It shows the account picture, or the
+   account letter when there is no picture, and opens the Core Account page. */
+(function () {
+  'use strict';
+  var ACCOUNT_PAGE = 'https://account.core.kz.ci/#/account';
+  var USER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+
+  function activeAccount() {
+    try {
+      var list = JSON.parse(localStorage.getItem('core.accounts.v1') || '[]');
+      var id = localStorage.getItem('core.activeAccountId');
+      if (!Array.isArray(list) || !list.length) return null;
+      for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return list[i];
+      return list[0];
+    } catch (e) { return null; }
+  }
+
+  function isArabic() {
+    return String(document.documentElement.lang || 'en').toLowerCase().indexOf('ar') === 0;
+  }
+
+  function icon(acct) {
+    if (acct && acct.avatar) {
+      return '<img class="core-acct-tile-img" src="' + acct.avatar + '" alt="" referrerpolicy="no-referrer">';
+    }
+    if (acct) {
+      var letter = String(acct.name || acct.username || '?').trim().charAt(0).toUpperCase();
+      return '<span class="core-acct-tile-letter" style="--av-bg:' + (acct.color || '#1776fa') + '">' + letter + '</span>';
+    }
+    return USER_SVG;
+  }
+
+  function paint() {
+    var grid = document.getElementById('lgrid');
+    if (!grid) return;
+    var tile = grid.querySelector('[data-core-account-tile]');
+    if (!tile) {
+      tile = document.createElement('a');
+      tile.className = 'app';
+      tile.setAttribute('data-core-account-tile', '1');
+      tile.href = ACCOUNT_PAGE;
+      grid.insertBefore(tile, grid.firstChild);
+    }
+    var html = '<span class="tile">' + icon(activeAccount()) + '</span><span>' + (isArabic() ? 'حسابي' : 'My account') + '</span>';
+    if (tile.innerHTML !== html) tile.innerHTML = html;
+  }
+
+  function watch() {
+    paint();
+    var grid = document.getElementById('lgrid');
+    if (grid && !grid.dataset.coreAcctWatch) {
+      grid.dataset.coreAcctWatch = '1';
+      new MutationObserver(paint).observe(grid, { childList: true });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+  else watch();
+  new MutationObserver(watch).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+})();

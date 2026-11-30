@@ -1403,9 +1403,12 @@ body.core-sheet-open { overflow: hidden; }
 .core-icon-close svg { width: 20px; height: 20px; }
 
 .core-acct-scroll {
-  padding: 4px 14px 18px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px 14px calc(18px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -2715,3 +2718,8 @@ body[data-safesearch="blur"] .vd-player-fallback img {
 @media (max-width: 560px) {
   .core-bento-grid { grid-template-columns: 1fr; }
 }
+
+/* Account tile in the apps grid */
+.app .tile .core-acct-tile-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.app .tile .core-acct-tile-letter { width: 100%; height: 100%; display: grid; place-items: center; border-radius: inherit;
+  background: var(--av-bg, #1776fa); color: #fff; font-weight: 600; font-size: 1.35em; line-height: 1; text-transform: uppercase; letter-spacing: 0; }
