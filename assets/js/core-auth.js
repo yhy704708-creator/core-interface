@@ -1991,3 +1991,12 @@
   else watch();
   new MutationObserver(watch).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();
+
+/* Remember when safe search was last changed here, so the next sync knows
+   whether the browser or Core Account has the newer value. */
+(function () {
+  'use strict';
+  window.addEventListener('core-safesearch-change', function () {
+    try { localStorage.setItem('core:safesearch:at', String(Math.floor(Date.now() / 1000))); } catch (e) { /* private mode */ }
+  });
+})();

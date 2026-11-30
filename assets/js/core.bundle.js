@@ -1564,14 +1564,28 @@ const CoreSearchHistory = (() => {
     for(const fn of syncListeners){ try{ await fn({ scope, entries: pending, token }); }catch{} }
     const _ce = window.CORE_ENGINE;
     const engine = ((typeof _ce === 'string' ? _ce : (_ce && _ce.base)) || 'https://core-engine.yhy878201.workers.dev').replace(/\/+$/, '');
-    if(token && pending.length && !/^(file|content|blob):$/i.test(location.protocol)){
+    const _ss = window.CoreSafeSearch;
+    const _mode = _ss && _ss.getMode ? _ss.getMode() : '';
+    let _at = 0;
+    try{ _at = Number(localStorage.getItem('core:safesearch:at')) || 0; }catch(e){}
+    if(token && !/^(file|content|blob):$/i.test(location.protocol)){
       try{
         const res = await fetch(engine + '/v1/history/sync', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-          body: JSON.stringify({ accountId: scope, intervalHours: 8, entries: pending.slice(0, 150) })
+          body: JSON.stringify({ accountId: scope, intervalHours: 8, entries: pending.slice(0, 150),
+            settings: _mode ? { safe_search: _mode } : undefined, settings_at: _at })
         });
-        if(res.ok){ markSynced(pending.map(x => x.id), scope); return { synced: true, count: pending.length }; }
+        if(res.ok){
+          const data = await res.json().catch(() => null);
+          const srvAt = Number(data && data.settings_updated_at) || 0;
+          const srvMode = data && data.settings && data.settings.safe_search;
+          if(srvMode && srvAt > _at && _ss && _ss.setMode){
+            try{ _ss.setMode(srvMode); localStorage.setItem('core:safesearch:at', String(srvAt)); }catch(e){}
+          }
+          if(pending.length) markSynced(pending.map(x => x.id), scope);
+          return { synced: true, count: pending.length };
+        }
       }catch{}
     }
     const now = Date.now();
