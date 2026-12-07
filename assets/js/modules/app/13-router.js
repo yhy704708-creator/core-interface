@@ -25,6 +25,7 @@ const VIEWS = [
   'history',
   'favorites',
   'developers',
+  'libraries',
   'notfound',
 ];
 const UTIL_VIEWS = new Set([

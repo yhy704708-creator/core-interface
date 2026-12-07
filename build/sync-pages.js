@@ -58,6 +58,14 @@ const ROUTES = {
     bodyClass: 'developers-on page-clean',
     activeMain: 'v-developers',
   },
+  libraries: {
+    path: '/libraries/',
+    title: 'Library integration — دمج المكتبات — Core',
+    description:
+      'Add the Core apps launcher to any site with one line: the library, the install steps and how the back button behaves.',
+    bodyClass: 'libraries-on page-clean',
+    activeMain: 'v-libraries',
+  },
   privacy: {
     path: '/privacy/',
     title: 'Privacy Policy — سياسة الخصوصية — Core',
@@ -281,7 +289,7 @@ function buildRouteHtml(masterHtml, key, meta) {
     /<body[^>]*>/,
     `<body data-mode="light" data-view="${key}"${clsAttr}>`,
   );
-  html = html.replace(/<!-- Core [^-]+ — [^-]+ -->/, `<!-- Core 0.2.0 — ${meta.path} -->`);
+  html = html.replace(/<!-- Core [^-]+ — [^-]+ -->/, `<!-- Core 0.2.1 — ${meta.path} -->`);
 
   // Ensure initial <main> visibility matches the target route before JS hydrates
   html = html.replace(/<main\b([^>]*)>/g, (full, attrs) => {
@@ -309,14 +317,14 @@ function buildStandalone404() {
 <meta name="theme-color" content="#f6f8fd">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="/assets/img/favicon-48.png?v=0.2.0" type="image/png" sizes="48x48">
-<link rel="icon" href="/assets/img/favicon-32.png?v=0.2.0" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=0.2.0">
-<link rel="manifest" href="/site.webmanifest?v=0.2.0">
+<link rel="icon" href="/assets/img/favicon-48.png?v=0.2.1" type="image/png" sizes="48x48">
+<link rel="icon" href="/assets/img/favicon-32.png?v=0.2.1" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=0.2.1">
+<link rel="manifest" href="/site.webmanifest?v=0.2.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/css/pages/11-notfound-and-diagnostics.css?v=0.2.0">
+<link rel="stylesheet" href="/assets/css/pages/11-notfound-and-diagnostics.css?v=0.2.1">
 <style>
   :root {
     --bg: #f6f8fd;

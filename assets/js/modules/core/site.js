@@ -68,6 +68,7 @@ const CoreRoute = (() => {
     'history',
     'favorites',
     'developers',
+    'libraries',
     'notfound',
   ];
   const ALIAS = { deep: 'ai', '': 'home', '/': 'home', '404': 'notfound', '404.html': 'notfound' };
@@ -611,6 +612,7 @@ const CorePage = (() => {
       footDiscover: 'Discover Core',
       footDevelopers: 'Developers',
       footDevelopersPage: 'Developer hub',
+      footLibraries: 'Library integration',
       footDevCore: 'DevCore',
       footPrivacyChoices: 'Privacy choices',
       footContactCore: 'Contact Core',
@@ -629,6 +631,7 @@ const CorePage = (() => {
       footDiscover: 'اكتشف Core',
       footDevelopers: 'المطورين',
       footDevelopersPage: 'صفحة المطورين',
+      footLibraries: 'دمج المكتبات',
       footDevCore: 'DevCore',
       footPrivacyChoices: 'خيارات الخصوصية',
       footContactCore: 'الاتصال بـ Core',
@@ -652,6 +655,7 @@ const CorePage = (() => {
   ]);
   const developerLinks = Object.freeze([
     { href: '/developers/', route: '#/developers', key: 'footDevelopersPage' },
+    { href: '/libraries/', route: '#/libraries', key: 'footLibraries' },
     { href: DEVCORE, external: true, key: 'footDevCore' },
   ]);
   const legalLinks = Object.freeze([

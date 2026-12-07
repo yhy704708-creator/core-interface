@@ -1,0 +1,77 @@
+{
+ "version": "1",
+ "apps": [
+  {
+   "id": "account",
+   "name": "Account",
+   "i18n": "accountApp",
+   "url": "",
+   "img": null,
+   "svg": "<svg class=\"core-glyph\" viewBox=\"0 0 96 96\" fill=\"none\" aria-hidden=\"true\"><defs><linearGradient id=\"acc-f-__U__\" x1=\"9\" y1=\"20\" x2=\"75\" y2=\"74\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#6fb1ff\"/><stop offset=\".5\" stop-color=\"#1a79f8\"/><stop offset=\"1\" stop-color=\"#0b55c9\"/></linearGradient><linearGradient id=\"acc-o-__U__\" x1=\"48\" y1=\"34\" x2=\"66\" y2=\"40\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#ffe066\"/><stop offset=\"1\" stop-color=\"#f26d14\"/></linearGradient><linearGradient id=\"acc-t-__U__\" x1=\"55\" y1=\"52\" x2=\"83\" y2=\"82\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#5fe0d8\"/><stop offset=\"1\" stop-color=\"#0a8a84\"/></linearGradient><filter id=\"acc-s-__U__\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2.2\"/><feOffset dy=\"2.2\" result=\"o\"/><feColorMatrix in=\"o\" type=\"matrix\" values=\"0 0 0 0 .04  0 0 0 0 .18  0 0 0 0 .5  0 0 0 .30 0\"/><feMerge><feMergeNode/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs><g filter=\"url(#acc-s-__U__)\"><rect x=\"9\" y=\"20\" width=\"66\" height=\"54\" rx=\"13\" fill=\"url(#acc-f-__U__)\"/></g><path d=\"M17.5 32c1.6-4.6 5.6-8 10.5-9\" stroke=\"#fff\" stroke-opacity=\".42\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"29\" cy=\"39.5\" r=\"8.5\" fill=\"#fff\" fill-opacity=\".97\"/><path d=\"M15.5 64c0-7.6 6-12.5 13.5-12.5s13.5 4.9 13.5 12.5z\" fill=\"#fff\" fill-opacity=\".97\"/><rect x=\"48\" y=\"34\" width=\"18\" height=\"6\" rx=\"3\" fill=\"url(#acc-o-__U__)\"/><rect x=\"48\" y=\"46\" width=\"12\" height=\"6\" rx=\"3\" fill=\"#fff\" fill-opacity=\".72\"/><g filter=\"url(#acc-s-__U__)\"><circle cx=\"69\" cy=\"67\" r=\"17\" fill=\"url(#acc-t-__U__)\" stroke=\"#fff\" stroke-width=\"3\"/></g><path d=\"M61 67H77M69 59V75\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>",
+   "cls": "is-account"
+  },
+  {
+   "id": "search",
+   "name": "Search Core",
+   "i18n": "searchCoreApp",
+   "url": "",
+   "img": "/assets/img/img-b35110f43d5e.png",
+   "svg": null,
+   "cls": "is-white"
+  },
+  {
+   "id": "islam",
+   "name": "Islamic Search",
+   "i18n": "islamic",
+   "url": "https://core.kz.ci/search/?tab=islam",
+   "img": null,
+   "svg": "<svg class=\"core-glyph\" viewBox=\"0 0 96 96\" fill=\"none\" aria-hidden=\"true\"><defs><linearGradient id=\"isl-d-__U__\" x1=\"26\" y1=\"26\" x2=\"64\" y2=\"58\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#7db8ff\"/><stop offset=\".5\" stop-color=\"#1a79f8\"/><stop offset=\"1\" stop-color=\"#0b55c9\"/></linearGradient><linearGradient id=\"isl-b-__U__\" x1=\"18\" y1=\"54\" x2=\"74\" y2=\"84\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#3d93ff\"/><stop offset=\"1\" stop-color=\"#0a4fc0\"/></linearGradient><linearGradient id=\"isl-m-__U__\" x1=\"78\" y1=\"22\" x2=\"86\" y2=\"84\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#5fe0d8\"/><stop offset=\"1\" stop-color=\"#0a8a84\"/></linearGradient><linearGradient id=\"isl-o-__U__\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffd84d\"/><stop offset=\"1\" stop-color=\"#f26d14\"/></linearGradient><linearGradient id=\"isl-c-__U__\" x1=\"13\" y1=\"11\" x2=\"31\" y2=\"30\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#ffe066\"/><stop offset=\"1\" stop-color=\"#f26d14\"/></linearGradient><filter id=\"isl-s-__U__\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2.2\"/><feOffset dy=\"2.2\" result=\"o\"/><feColorMatrix in=\"o\" type=\"matrix\" values=\"0 0 0 0 .04  0 0 0 0 .18  0 0 0 0 .5  0 0 0 .30 0\"/><feMerge><feMergeNode/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs><g filter=\"url(#isl-s-__U__)\"><path d=\"M12 84H87\" stroke=\"url(#isl-m-__U__)\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M31.4 23.42A10 10 0 1 1 22 10A8.2 8.2 0 0 0 31.4 23.42Z\" fill=\"url(#isl-c-__U__)\"/><rect x=\"78\" y=\"36\" width=\"8\" height=\"46\" rx=\"2\" fill=\"url(#isl-m-__U__)\"/><path d=\"M76.5 36c0-6.2 2.4-10.4 5.5-12.6c3.1 2.2 5.5 6.4 5.5 12.6Z\" fill=\"url(#isl-o-__U__)\"/><circle cx=\"82\" cy=\"21\" r=\"2\" fill=\"#fdc403\"/><rect x=\"75.5\" y=\"44\" width=\"13\" height=\"4.5\" rx=\"2.25\" fill=\"#5fe0d8\"/><path d=\"M23 56C23 39 33 28 46 28C59 28 69 39 69 56Z\" fill=\"url(#isl-d-__U__)\"/><rect x=\"17\" y=\"54\" width=\"58\" height=\"28\" rx=\"5\" fill=\"url(#isl-b-__U__)\"/><path d=\"M39.5 82V68.5a6.5 6.5 0 0 1 13 0V82Z\" fill=\"url(#isl-o-__U__)\"/><path d=\"M24 77v-6.5a3 3 0 0 1 6 0V77Z\" fill=\"#bcd9ff\"/><path d=\"M62 77v-6.5a3 3 0 0 1 6 0V77Z\" fill=\"#bcd9ff\"/></g><path d=\"M30.5 49C31.8 41 37.5 34.5 45 33.2\" stroke=\"#fff\" stroke-opacity=\".45\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>",
+   "cls": null
+  },
+  {
+   "id": "weather",
+   "name": "Core Weather",
+   "i18n": "weatherApp",
+   "url": "https://core.kz.ci/weather/",
+   "img": "/assets/img/img-391cdce1a46d.png",
+   "svg": null,
+   "cls": null
+  },
+  {
+   "id": "maps",
+   "name": "Core Maps",
+   "i18n": "mapsApp",
+   "url": "",
+   "img": null,
+   "svg": "<svg class=\"core-glyph\" viewBox=\"0 0 96 96\" fill=\"none\" aria-hidden=\"true\"><defs><linearGradient id=\"map-t-__U__\" x1=\"12\" y1=\"32\" x2=\"36\" y2=\"80\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#5fe0d8\"/><stop offset=\"1\" stop-color=\"#0a8a84\"/></linearGradient><linearGradient id=\"map-y-__U__\" x1=\"36\" y1=\"32\" x2=\"60\" y2=\"82\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#ffe066\"/><stop offset=\"1\" stop-color=\"#f5a800\"/></linearGradient><linearGradient id=\"map-o-__U__\" x1=\"60\" y1=\"32\" x2=\"84\" y2=\"80\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#ff9a4d\"/><stop offset=\"1\" stop-color=\"#e85d0a\"/></linearGradient><linearGradient id=\"map-p-__U__\" x1=\"34\" y1=\"16\" x2=\"62\" y2=\"60\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#7db8ff\"/><stop offset=\".5\" stop-color=\"#1a79f8\"/><stop offset=\"1\" stop-color=\"#0b55c9\"/></linearGradient><filter id=\"map-s-__U__\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2.2\"/><feOffset dy=\"2.2\" result=\"o\"/><feColorMatrix in=\"o\" type=\"matrix\" values=\"0 0 0 0 .04  0 0 0 0 .18  0 0 0 0 .5  0 0 0 .30 0\"/><feMerge><feMergeNode/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs><g filter=\"url(#map-s-__U__)\"><path d=\"M13.5 39.2L35 31.6V72.6L13.5 80.2Z\" fill=\"url(#map-t-__U__)\" stroke=\"url(#map-t-__U__)\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M37 31.6L59 39.2V80.2L37 72.6Z\" fill=\"url(#map-y-__U__)\" stroke=\"url(#map-y-__U__)\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M61 39.2L82.5 31.6V72.6L61 80.2Z\" fill=\"url(#map-o-__U__)\" stroke=\"url(#map-o-__U__)\" stroke-width=\"3\" stroke-linejoin=\"round\"/></g><path d=\"M17 69C27 66 29 53 42 55S60 68 79 45\" stroke=\"#fff\" stroke-opacity=\".8\" stroke-width=\"3\" stroke-linecap=\"round\"/><ellipse cx=\"48\" cy=\"62\" rx=\"10\" ry=\"3.6\" fill=\"#0b2a6b\" fill-opacity=\".28\"/><g filter=\"url(#map-s-__U__)\"><path d=\"M48 63C41 52 32 44 32 31a16 16 0 0 1 32 0c0 13-9 21-16 32Z\" fill=\"url(#map-p-__U__)\"/></g><circle cx=\"48\" cy=\"31\" r=\"6.2\" fill=\"#fff\"/><path d=\"M37.6 27.5a11 11 0 0 1 7.6-8.2\" stroke=\"#fff\" stroke-opacity=\".5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></svg>",
+   "cls": null
+  },
+  {
+   "id": "news",
+   "name": "Core News",
+   "i18n": "newsApp",
+   "url": "",
+   "img": null,
+   "svg": "<svg class=\"core-glyph\" viewBox=\"0 0 96 96\" fill=\"none\" aria-hidden=\"true\"><defs><linearGradient id=\"nws-f-__U__\" x1=\"14\" y1=\"14\" x2=\"68\" y2=\"84\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#6fb1ff\"/><stop offset=\".5\" stop-color=\"#1a79f8\"/><stop offset=\"1\" stop-color=\"#0b55c9\"/></linearGradient><linearGradient id=\"nws-b-__U__\" x1=\"60\" y1=\"24\" x2=\"86\" y2=\"78\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#5fe0d8\"/><stop offset=\"1\" stop-color=\"#0a8a84\"/></linearGradient><linearGradient id=\"nws-i-__U__\" x1=\"20\" y1=\"36\" x2=\"40\" y2=\"56\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#ffe066\"/><stop offset=\"1\" stop-color=\"#f26d14\"/></linearGradient><filter id=\"nws-s-__U__\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2.2\"/><feOffset dy=\"2.2\" result=\"o\"/><feColorMatrix in=\"o\" type=\"matrix\" values=\"0 0 0 0 .04  0 0 0 0 .18  0 0 0 0 .5  0 0 0 .30 0\"/><feMerge><feMergeNode/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs><g filter=\"url(#nws-s-__U__)\"><rect x=\"46\" y=\"24\" width=\"40\" height=\"54\" rx=\"9\" fill=\"url(#nws-b-__U__)\"/><rect x=\"12\" y=\"14\" width=\"58\" height=\"70\" rx=\"10\" fill=\"url(#nws-f-__U__)\"/></g><rect x=\"20\" y=\"22.5\" width=\"29\" height=\"7\" rx=\"3.5\" fill=\"#fff\" fill-opacity=\".95\"/><circle cx=\"59.5\" cy=\"26\" r=\"4.6\" fill=\"#d13252\" stroke=\"#fff\" stroke-width=\"1.6\"/><rect x=\"20\" y=\"36.5\" width=\"20\" height=\"20\" rx=\"4.5\" fill=\"url(#nws-i-__U__)\"/><circle cx=\"27\" cy=\"43.5\" r=\"2.6\" fill=\"#fff\" fill-opacity=\".92\"/><rect x=\"46\" y=\"37.5\" width=\"16\" height=\"4.5\" rx=\"2.25\" fill=\"#fff\" fill-opacity=\".82\"/><rect x=\"46\" y=\"45.5\" width=\"16\" height=\"4.5\" rx=\"2.25\" fill=\"#fff\" fill-opacity=\".82\"/><rect x=\"46\" y=\"53.5\" width=\"10\" height=\"4.5\" rx=\"2.25\" fill=\"#fff\" fill-opacity=\".82\"/><rect x=\"20\" y=\"63.5\" width=\"42\" height=\"4.5\" rx=\"2.25\" fill=\"#fff\" fill-opacity=\".82\"/><rect x=\"20\" y=\"72\" width=\"42\" height=\"4.5\" rx=\"2.25\" fill=\"#fff\" fill-opacity=\".82\"/></svg>",
+   "cls": null
+  },
+  {
+   "id": "devcore",
+   "name": "Dev Core",
+   "i18n": "devCoreApp",
+   "url": "",
+   "img": "/assets/img/img-8b030e0d90a5.png",
+   "svg": null,
+   "cls": null
+  },
+  {
+   "id": "translate",
+   "name": "Translate",
+   "i18n": "translateApp",
+   "url": "",
+   "img": null,
+   "svg": "<svg class=\"core-glyph\" viewBox=\"0 0 96 96\" fill=\"none\" aria-hidden=\"true\"><defs><linearGradient id=\"trn-o-__U__\" x1=\"44\" y1=\"10\" x2=\"84\" y2=\"56\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#ffd84d\"/><stop offset=\"1\" stop-color=\"#f26d14\"/></linearGradient><linearGradient id=\"trn-b-__U__\" x1=\"10\" y1=\"36\" x2=\"58\" y2=\"84\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#6fb1ff\"/><stop offset=\".5\" stop-color=\"#1a79f8\"/><stop offset=\"1\" stop-color=\"#0b55c9\"/></linearGradient><linearGradient id=\"trn-t-__U__\" x1=\"62\" y1=\"62\" x2=\"82\" y2=\"84\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#5fe0d8\"/><stop offset=\"1\" stop-color=\"#0a8a84\"/></linearGradient><filter id=\"trn-s-__U__\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2.2\"/><feOffset dy=\"2.2\" result=\"o\"/><feColorMatrix in=\"o\" type=\"matrix\" values=\"0 0 0 0 .04  0 0 0 0 .18  0 0 0 0 .5  0 0 0 .30 0\"/><feMerge><feMergeNode/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs><g filter=\"url(#trn-s-__U__)\"><path d=\"M53 10H75A13 13 0 0 1 88 23V37A13 13 0 0 1 84.19 46.19L81 59L70 50H53A13 13 0 0 1 40 37V23A13 13 0 0 1 53 10Z\" fill=\"url(#trn-o-__U__)\"/></g><path transform=\"translate(59.13 30.83) scale(0.0284 -0.0284)\" d=\"M372 -394Q305 -394 241.5 -378Q178 -362 127 -327.5Q76 -293 46 -239Q16 -185 16 -109Q16 -24 51.5 46.5Q87 117 151 170Q106 194 75 239.5Q44 285 44 353Q44 416 77 462Q110 508 165 533Q220 558 285 558Q317 558 344.5 554Q372 550 401 542L379 409Q358 414 336 417Q314 420 297 420Q245 420 214.5 398Q184 376 184 338Q184 307 211 282.5Q238 258 273 246Q360 286 465 302L498 170Q322 139 239 67Q156 -5 156 -94Q156 -139 176.5 -170Q197 -201 230 -219.5Q263 -238 300.5 -246Q338 -254 372 -254Q441 -254 500.5 -241Q560 -228 605 -209L645 -338Q621 -350 577.5 -363Q534 -376 480.5 -385Q427 -394 372 -394Z\" fill=\"#fff\"/><g filter=\"url(#trn-s-__U__)\"><path d=\"M22 36H46A14 14 0 0 1 60 50V64A14 14 0 0 1 46 78H27L13.5 86.5L12.1 73.9A14 14 0 0 1 8 64V50A14 14 0 0 1 22 36Z\" fill=\"url(#trn-b-__U__)\"/></g><path transform=\"translate(21.79 68.50) scale(0.0154 -0.0154)\" d=\"M1094 272H492L397 0H10L563 1493H1022L1575 0H1188ZM588 549H997L793 1143Z\" fill=\"#fff\"/><g filter=\"url(#trn-s-__U__)\"><circle cx=\"72\" cy=\"73\" r=\"11\" fill=\"url(#trn-t-__U__)\"/></g><path d=\"M67 70.2H77M74.2 67.4L77 70.2L74.2 73M77 76.2H67M69.8 73.4L67 76.2L69.8 79\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "cls": null
+  }
+ ]
+}

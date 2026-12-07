@@ -4847,3 +4847,78 @@ body.learn-on .csf-brand,body.learn-on .csf-rule,body.learn-on .csf-lower{border
  .cp-learn-link{padding:22px}
  body.learn-on>.core-site-footer{width:92%;padding-bottom:24px}
 }
+
+/* === assets/css/pages/14-libraries-page.css === */
+/* --- pages/14-libraries-page.css --- */
+/* Library integration page — same corporate shell, plus the code blocks the
+   integration steps need. Nothing here touches any other page. */
+.cp-libraries .cp-code {
+  margin: 14px 0 0;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #0d1b33;
+  color: #dbe7ff;
+  direction: ltr;
+  text-align: left;
+  overflow-x: auto;
+  font: 13px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  border: 1px solid rgba(255, 255, 255, .08);
+  box-shadow: 0 18px 40px rgba(12, 25, 60, .22);
+}
+.cp-libraries .cp-code code { white-space: pre; }
+.cp-libraries .cp-code .t { color: #8fb6ff; }
+.cp-libraries .cp-code .a { color: #ffd98a; }
+.cp-libraries .cp-code .s { color: #9ef0c8; }
+
+.cp-libraries .cp-lib-steps {
+  display: grid;
+  gap: 22px;
+  margin-top: 26px;
+}
+.cp-libraries .cp-lib-step {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.cp-libraries .cp-lib-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #0b4fe4;
+  background: rgba(11, 79, 228, .10);
+  border: 1px solid rgba(11, 79, 228, .16);
+}
+.cp-libraries .cp-lib-step h3 { margin: 0 0 6px; font-size: 1.02rem; }
+.cp-libraries .cp-lib-step p { margin: 0; color: var(--mute, #59617f); }
+
+.cp-libraries .cp-lib-note {
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line, rgba(23, 29, 69, .12));
+  background: rgba(255, 255, 255, .6);
+}
+.cp-libraries .cp-lib-note b { display: block; margin-bottom: 6px; }
+
+.cp-libraries .cp-lib-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 600;
+  color: #0a7a4f;
+  background: rgba(16, 163, 106, .12);
+  border: 1px solid rgba(16, 163, 106, .22);
+}
+.cp-libraries .cp-lib-badge.is-soon {
+  color: #8a5a00;
+  background: rgba(240, 170, 20, .14);
+  border-color: rgba(240, 170, 20, .26);
+}
+.cp-libraries [data-core-launcher] { cursor: pointer; }
