@@ -1,0 +1,57 @@
+/* --- modules/20-reader.css --- */
+/* reader */
+.rd-shell{padding-top:6px}
+.rd-article{background:var(--i-paper);border:1px solid var(--i-line);border-radius:16px;padding:clamp(16px,3vw,32px);margin:14px 0}
+.rd-article header h1{font:700 clamp(22px,2.8vw,34px)/1.35 var(--i-font);margin:6px 0 4px}
+.rd-meta{font:500 13px var(--i-font);color:var(--i-muted);margin:0 0 14px}
+.rd-body{font:450 16.5px/1.9 var(--i-font);overflow-wrap:anywhere}
+.rd-body h1,.rd-body h2,.rd-body h3{line-height:1.4;margin:18px 0 8px}
+.rd-body img{max-width:100%;height:auto;border-radius:10px}
+.rd-body a{color:var(--i-accent);text-decoration:underline;text-underline-offset:3px}
+.rd-body pre{overflow:auto;background:var(--i-bg);padding:10px;border-radius:10px;direction:ltr;text-align:left}
+.rd-body table{border-collapse:collapse;max-width:100%;display:block;overflow:auto}
+.rd-body td,.rd-body th{border:1px solid var(--i-line);padding:6px 9px}
+.rd-links{margin-top:14px;font:450 13px/1.6 var(--i-font)}
+.rd-links summary{font-weight:600;cursor:pointer}
+.rd-links ul{margin:8px 0 0;padding-inline-start:18px}
+.rd-links a{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rd-links small{color:var(--i-muted)}
+.rd-summary{background:var(--i-paper);border:1px solid var(--i-line);border-radius:16px;padding:clamp(14px,2.4vw,24px);margin:14px 0}
+.rd-sumhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.rd-sumhead h2{font:650 20px/1.3 var(--i-font);margin:0}
+.rd-sumhead label{font:550 12.5px var(--i-font);color:var(--i-muted);display:flex;align-items:center;gap:6px}
+.rd-sumhead input{width:70px;border:1px solid var(--i-line);border-radius:8px;padding:5px 8px;font:450 14px var(--i-font);background:var(--i-bg);color:var(--i-ink)}
+.rd-msg{font:600 13px var(--i-font);color:var(--i-muted);margin:6px 0}
+.rd-msg.rd-ok{color:var(--i-accent)}
+.rd-sentences{padding-inline-start:22px;margin:8px 0;font:450 15.5px/1.85 var(--i-font)}
+.rd-sentences li{margin-bottom:14px}
+.rd-keywords{border-top:1px dashed var(--i-line);padding-top:10px;margin-top:6px}
+.rd-keywords b{font:650 12px var(--i-font);color:var(--i-accent)}
+.rd-keywords p{font:500 14px/1.7 var(--i-font);margin:4px 0 0}
+.rd-stats{display:flex;flex-wrap:wrap;gap:8px;font:550 12px var(--i-font);color:var(--i-muted);margin-top:10px}
+.rd-stats i{font-style:normal;opacity:.5}
+@media(max-width:620px){.is-grid{gap:7px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}.is-tile{padding:10px 11px}.is-row{padding:10px 12px}.is-ayahs{padding:14px;font-size:18px;line-height:2.1}.is-book{grid-template-columns:64px minmax(0,1fr)}.is-cover{width:64px;height:86px}.is-tafsircard{flex-basis:84vw}.pk-rlist .im-entry{flex-basis:72vw}.is-quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Core 0.1.1: Core Video and Core Audio render inside the Core Image shell (same topbar, hero, search, plates, result bar). */
+#vd11.im-home,#au11.im-home{padding:0;min-height:calc(100svh - 96px)}
+#vd11 .im-landing,#au11 .im-landing,#vd11 .im-results,#au11 .im-results{line-height:1.45}
+#vd11 .im-landing :is(h1,h2,h3,p),#au11 .im-landing :is(h1,h2,h3,p),#vd11 .im-results :is(h1,h2,h3,p),#au11 .im-results :is(h1,h2,h3,p){margin:0}
+#vd11{--prism-art:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%230f2942%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%231d6fa5%22/%3E%3Cstop offset=%221%22 stop-color=%22%237a4ff0%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22200%22 height=%22200%22 fill=%22url(%23g)%22/%3E%3Ccircle cx=%22100%22 cy=%22100%22 r=%2260%22 fill=%22%23fff%22 fill-opacity=%22.12%22/%3E%3Cpath d=%22M84 66v68l52-34z%22 fill=%22%23fff%22/%3E%3C/svg%3E")}
+#au11{--prism-art:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23072922%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%230d5c46%22/%3E%3Cstop offset=%221%22 stop-color=%22%231d6fa5%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22200%22 height=%22200%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M40 92v16M58 76v48M76 58v84M94 40v120M112 64v72M130 80v40M148 70v60M166 90v20%22 stroke=%22%23fff%22 stroke-width=%229%22 stroke-linecap=%22round%22/%3E%3C/svg%3E")}
+.lback{position:absolute;top:clamp(18px,3vh,30px);left:clamp(16px,3vw,36px);height:42px;padding:0 18px 0 14px;border-radius:999px;display:flex;align-items:center;gap:8px;color:#fff;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);font-size:15px;font-weight:500}
+.lback svg{width:18px;height:18px}.lback:hover{background:rgba(255,255,255,.22)}
+/* Core 0.1.2: Core Islamic renders inside the Core Image shell too (topbar, hero, search, plates, result bar); its own sections keep their styles. */
+#is11{padding-top:0}
+#is11.im-home{padding:0;min-height:calc(100svh - 96px)}
+#is11 .im-landing,#is11 .im-resultbar,#is11 .im-queryline,#is11 .im-scopes{line-height:1.45}
+#is11 .im-landing svg,#is11 .im-resultbar svg{width:19px;height:19px}
+#is11{--prism-art:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%235aa9ff%22/%3E%3Cstop offset=%22.6%22 stop-color=%22%233b6cf0%22/%3E%3Cstop offset=%221%22 stop-color=%22%237a4ff0%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22200%22 height=%22200%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M96.7 56.7C83.7 65 69.2 68 54.2 66.2V135C69.2 133.4 83.7 136.3 96.7 144.6Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M103.3 56.7C116.3 65 130.8 68 145.8 66.2V135C130.8 133.4 116.3 136.3 103.3 144.6Z%22 fill=%22%23fff%22 fill-opacity=%22.82%22/%3E%3C/svg%3E")}
+#is11 .im-results .im-search{max-width:760px;margin:12px 0 2px}
+#is11 .im-hero .is-chips{margin:10px 0 6px}
+#is11 .im-hero .is-tools{margin:12px 0 0}
+#is11 .im-catalog+.im-catalog{margin-top:30px}
+#is11 .im-queryline .vd-via-pill{margin-inline-start:auto}
+#is11 .im-landing .is-notice{margin:24px 0 0}
+#is11 .im-plate:focus-visible,#is11 .is-quick a:focus-visible,#is11 .im-search :is(button,input):focus-visible,#is11 .im-scopes a:focus-visible{outline:3px solid #318be2;outline-offset:3px}
+
+
+

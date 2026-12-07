@@ -1,0 +1,203 @@
+/* ==========================================================================
+   Core — Privacy choices (pc-*) and Contact (ct-*) standalone pages.
+   Both reuse the corporate page design system (.cp base + .pv components);
+   everything below adds the components that only these two pages need.
+   ========================================================================== */
+
+/* ---------- hero ---------- */
+.pv-hero .pc-subtitle{margin-bottom:18px;font-weight:650;color:#172033}
+.pc-hero-p{margin:0 0 14px;font-size:15.5px;line-height:1.95;color:#4f5c70;max-width:40em}
+.pc .pv-hero .cp-actions{margin-top:26px}
+.pc-intro h2{font-size:clamp(22px,2.7vw,36px);line-height:1.75;max-width:38ch}
+.pc-intro h2 span{display:block;color:#1769e0;margin-top:.3em}
+
+/* ---------- flat table of contents ---------- */
+.pv-toc-flat{display:flex;flex-direction:column;gap:1px}
+.pv-toc-flat a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;font-size:13px;line-height:1.6;color:#4c5a70;transition:background .15s,color .15s}
+.pv-toc-flat a span{flex:none;font-size:10px;font-weight:700;color:#8fa0b8;direction:ltr;min-width:20px}
+.pv-toc-flat a:hover{background:#f4f8ff;color:#1769e0}
+.pv-toc-flat a.active{color:#1769e0;font-weight:700;background:#f0f6ff}
+.pv-toc-flat a.active span{color:#1769e0}
+.pv .pv-side-link{display:inline-block;margin-top:8px;color:#1769e0;font-weight:700;border-bottom:1px solid #b9d2f6;transition:border-color .2s}
+.pv .pv-side-link:hover{border-color:#1769e0}
+
+/* ---------- overview cards ---------- */
+.pv-sec .pc-ov-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 0}
+.pv-sec .pc-ov-card{display:flex;flex-direction:column;border:1px solid #e3eaf4;border-radius:18px;padding:20px;background:linear-gradient(160deg,#fff,#f7faff)}
+.pv-sec .pc-ov-card h4{margin:0 0 8px;font-size:16.5px;font-weight:700;color:#172033}
+.pv-sec .pc-ov-card p{margin:0 0 14px;font-size:14px;line-height:1.9;color:#5c687a}
+.pv-sec .pc-ov-card .pc-ov-foot{margin:12px 0 0;padding-top:12px;border-top:1px dashed #dbe3ef;font-size:13px;line-height:1.85;color:#6b7890}
+.pc-meta{margin:auto 0 0;padding:12px 14px;border-radius:13px;background:#eef4ff;border:1px solid #dbe7fa}
+.pc-meta dt{font-size:12px;font-weight:700;color:#1769e0;margin-bottom:2px}
+.pc-meta dd{margin:0;font-size:13.5px;line-height:1.75;color:#2b4a7c}
+
+/* ---------- status, stat, inline links ---------- */
+.pv-sec .pc-status{display:inline-flex;align-items:center;gap:10px;margin:0 0 14px;padding:9px 14px;border-radius:999px;background:#e9f7ef;border:1px solid #cfead9;font-size:13.5px;line-height:1.6;font-weight:650;color:#146c48}
+.pc-status i{width:8px;height:8px;border-radius:50%;background:#16835d;box-shadow:0 0 0 4px rgba(22,131,93,.16);flex:none}
+.pc-status b{font-weight:700}
+.pv-sec .pc-stat{display:flex;align-items:baseline;gap:12px;margin:0 0 12px}
+.pv-sec .pc-stat b{font-size:clamp(34px,4vw,46px);font-weight:700;color:#1769e0;line-height:1;letter-spacing:-.02em}
+.pv-sec .pc-stat span{font-size:16px;font-weight:650;color:#26344b}
+.pv-sec .pc-inline-link{color:#1769e0;font-weight:650;border-bottom:1px solid #b9d2f6;transition:border-color .2s}
+.pv-sec .pc-inline-link:hover{border-color:#1769e0}
+.pv-sec .pv-sub h4{margin:0 0 10px}
+.pv-sec .pc-cards3{grid-template-columns:repeat(3,1fr)}
+.pv-sec .pc-cards3 .pv-card h4{font-size:15px}
+
+/* ---------- future changes ---------- */
+.pc-stack{display:grid;gap:12px;margin:6px 0 0}
+.pv-sec .pc-future{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:18px 20px;border:1px solid #e3eaf4;border-radius:18px;background:linear-gradient(160deg,#fff,#f7faff)}
+.pc-future-ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#eaf2ff;color:#1769e0;flex:none}
+.pc-future-ico svg{width:21px;height:21px}
+.pv-sec .pc-future h4{margin:0 0 8px;font-size:16px;font-weight:700;color:#172033}
+.pv-sec .pc-future p{margin:0 0 10px;font-size:14.5px;line-height:1.95;color:#4f5c70}
+.pv-sec .pc-future p:last-child{margin-bottom:0}
+
+/* ---------- questions ---------- */
+.pc-faq{display:grid;gap:10px;margin:6px 0 0}
+.pc-faq details{border:1px solid #e3eaf4;border-radius:16px;background:#fbfcfe;overflow:hidden;transition:border-color .2s,background .2s,box-shadow .2s}
+.pc-faq details[open]{background:#fff;border-color:#c9d8ee;box-shadow:0 10px 26px rgba(25,47,90,.06)}
+.pc-faq summary{list-style:none;display:flex;align-items:center;gap:12px;padding:16px 18px;font-size:15.5px;line-height:1.7;font-weight:700;color:#172033;cursor:pointer}
+.pc-faq summary::-webkit-details-marker{display:none}
+.pc-faq summary i{margin-inline-start:auto;flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#eef4ff;color:#1769e0;transition:transform .2s,background .2s,color .2s}
+.pc-faq summary i svg{width:15px;height:15px}
+.pc-faq details[open] summary i{transform:rotate(180deg);background:#1769e0;color:#fff}
+.pv-sec .pc-faq-a{padding:0 18px 16px}
+.pv-sec .pc-faq-a p{margin:0;font-size:14.5px;line-height:1.95;color:#4f5c70}
+
+/* ---------- related links ---------- */
+.pc-links{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 0}
+.pv-sec .pc-link{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid #e3eaf4;border-radius:16px;background:#fbfcfe;transition:transform .2s,border-color .2s,box-shadow .2s}
+.pv-sec .pc-link:hover{transform:translateY(-3px);border-color:#a9c6f2;box-shadow:0 16px 32px rgba(30,60,110,.09)}
+.pv-sec .pc-link b{display:flex;align-items:center;gap:9px;font-size:15.5px;color:#1769e0}
+.pv-sec .pc-link b svg{width:18px;height:18px;flex:none}
+.pv-sec .pc-link span{font-size:13.5px;line-height:1.85;color:#5c687a}
+
+/* ---------- backend-dependent actions ---------- */
+.pc-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;margin:4px 0 16px;border-radius:14px;border:1px solid #f0c4bf;background:#fff;color:#b3261e;font-size:14.5px;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s}
+.pc-action svg{width:18px;height:18px;flex:none}
+.pc-action:hover{background:#fdeeed;border-color:#e39a92;box-shadow:0 10px 24px rgba(179,38,30,.12)}
+.pc-action:focus-visible,.pc-dialog button:focus-visible{outline:3px solid #438bff;outline-offset:3px}
+.pc-danger{margin-top:22px;padding:clamp(20px,2.6vw,30px);border:1px solid #f1c9c4;border-radius:22px;background:linear-gradient(160deg,#fff6f5,#fff)}
+.pc-danger-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.pc-danger-ico{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#fde7e4;color:#b3261e;flex:none}
+.pc-danger-ico svg{width:24px;height:24px}
+.pc-danger-badge{display:inline-block;margin-bottom:6px;padding:4px 10px;border-radius:999px;background:#fdeeed;border:1px solid #f3d0cb;font-size:11.5px;font-weight:700;color:#a5352b}
+.pc-danger h4{margin:0;font-size:19px;font-weight:700;color:#7d1d16}
+.pv-sec .pc-danger p{color:#5a3b38}
+.pv-sec .pc-danger .pv-list li{color:#5a3b38}
+.pv-sec .pc-danger .pv-list li:before{background:#d6453a;box-shadow:0 0 0 4px #fbe4e1}
+.pc-danger .pc-action{margin:8px 0 0;background:#c5352b;border-color:#c5352b;color:#fff}
+.pc-danger .pc-action:hover{background:#a8281f;border-color:#a8281f;box-shadow:0 12px 28px rgba(197,53,43,.28)}
+
+/* ---------- confirmation dialog ---------- */
+.cp .pc-dialog{border:0;padding:0;margin:auto;width:min(92vw,540px);max-width:none;max-height:90vh;overflow:auto;background:transparent;color:#172033;border-radius:24px}
+.pc-dialog::backdrop{background:rgba(8,18,38,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.pc-dialog-box{background:#fff;border-radius:24px;padding:clamp(22px,3vw,30px);box-shadow:0 40px 90px rgba(10,25,55,.35)}
+.pc-dialog-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.pc-dialog-ico{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#fde7e4;color:#b3261e;flex:none}
+.pc-dialog-ico svg{width:24px;height:24px}
+.pc-dialog-head h3{margin:0;font-size:20px;line-height:1.5;font-weight:700;color:#172033}
+.pc-dialog-body p{margin:0 0 12px;font-size:14.5px;line-height:1.95;color:#4f5c70}
+.pc-dialog-body .pv-list{margin:0 0 14px}
+.pc-dialog-body .pv-list li{font-size:14.5px}
+.pc-dialog-scope{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:#eef4ff;border:1px solid #dbe7fa;font-size:14px;line-height:1.9;color:#2b4a7c}
+.pc-dialog-scope b{color:#1769e0}
+.pc-dialog-note{padding:12px 14px;border-radius:13px;background:#fff5e6;color:#8a5300}
+.pc-dialog-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:20px}
+.pc-dialog-cancel,.pc-dialog-confirm{min-height:46px;padding:0 20px;border-radius:13px;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s}
+.pc-dialog-cancel{border:1px solid #d5dfee;background:#fff;color:#172033}
+.pc-dialog-cancel:hover{background:#f3f7ff}
+.pc-dialog-confirm{border:1px solid #c5352b;background:#c5352b;color:#fff}
+.pc-dialog-confirm:hover{background:#a8281f;border-color:#a8281f}
+
+/* ---------- contact: e-mail cards ---------- */
+.ct-mail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 0}
+.pv-sec .ct-mail-card{display:flex;flex-direction:column;border:1px solid #e3eaf4;border-radius:20px;padding:22px;background:linear-gradient(160deg,#fff,#f7faff);transition:transform .25s,border-color .25s,box-shadow .25s}
+.pv-sec .ct-mail-card:hover{transform:translateY(-4px);border-color:#a9c6f2;box-shadow:0 18px 36px rgba(30,60,110,.09)}
+.pv-sec .ct-mail-card h4{margin:0 0 10px;font-size:18px;font-weight:700;color:#172033}
+.pv-sec .ct-mail-card p{margin:0 0 10px;font-size:14px;line-height:1.9;color:#5c687a}
+.ct-mail-addr{margin:auto 0 14px;padding:12px 10px;border-radius:13px;background:#eef4ff;border:1px solid #dbe7fa}
+.ct-mail-addr small{display:block;font-size:11.5px;font-weight:700;color:#1769e0;margin-bottom:4px}
+.ct .ct-mail-addr a{font:600 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:embed;color:#173c70;overflow-wrap:anywhere}
+.ct .ct-mail-addr a:hover{color:#1769e0}
+.ct .ct-mail-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:13px;background:#1769e0;color:#fff;font-size:13.5px;font-weight:700;transition:background .2s,transform .2s}
+.ct .ct-mail-btn:hover{background:#0e57bd;transform:translateY(-2px)}
+.ct-mail-btn svg{width:16px;height:16px;flex:none}
+
+/* ---------- contact: WhatsApp ---------- */
+.ct-wa{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,3vw,36px);align-items:center;margin-top:8px;padding:clamp(20px,3vw,34px);border-radius:24px;background:linear-gradient(140deg,#effaf3,#f6fbf8);border:1px solid #cfead9}
+.pv-sec .ct-wa h4{margin:0 0 12px;font-size:clamp(20px,2.2vw,26px);font-weight:700;color:#0f3d28}
+.pv-sec .ct-wa p{margin:0 0 12px;font-size:15px;line-height:1.95;color:#2f5a45}
+.pv-sec .ct-wa .ct-wa-account{display:inline-flex;align-items:center;gap:8px;margin:4px 0 16px;padding:10px 14px;border-radius:13px;background:#fff;border:1px solid #cfead9;font-size:14px;color:#2f5a45}
+.ct-wa-account b{color:#0f3d28}
+.ct .ct-wa-btn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;background:#1fa855;color:#fff;font-size:14.5px;font-weight:700;box-shadow:0 12px 28px rgba(31,168,85,.25);transition:background .2s,transform .2s}
+.ct .ct-wa-btn:hover{background:#178c45;transform:translateY(-2px)}
+.ct-wa-btn svg{width:19px;height:19px;flex:none}
+.pv-sec .ct-wa .ct-wa-note{margin:14px 0 0;font-size:12.5px;color:#4d7a62}
+.ct-wa figure{margin:0;border-radius:20px;overflow:hidden;border:1px solid #cfead9}
+.ct-wa figure img{display:block;width:100%;height:clamp(240px,30vw,360px);object-fit:cover}
+
+/* ---------- contact: form ---------- */
+.pc-split{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(18px,2.6vw,32px);align-items:start;margin-top:18px}
+.pc-split>.pv-figure{margin:0}
+.pc-split>.pv-figure img{height:clamp(240px,30vw,400px)}
+.ct-form{display:grid;gap:16px}
+.ct-form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ct-field{display:grid;gap:7px;min-width:0}
+.ct-field label{font-size:13.5px;font-weight:700;color:#172033}
+.ct-field input,.ct-field select,.ct-field textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid #d5dfee;border-radius:13px;background:#fff;font:inherit;font-size:15px;color:#172033;transition:border-color .2s,box-shadow .2s}
+.ct-field textarea{min-height:150px;resize:vertical;line-height:1.8}
+.ct-field input::placeholder,.ct-field textarea::placeholder{color:#98a4b6}
+.ct-field input:focus,.ct-field select:focus,.ct-field textarea:focus{outline:0;border-color:#1769e0;box-shadow:0 0 0 4px rgba(23,105,224,.13)}
+.ct-submit{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border:0;border-radius:999px;background:#1769e0;color:#fff;font-size:14.5px;font-weight:700;box-shadow:0 12px 30px rgba(23,105,224,.2);cursor:pointer;transition:background .2s,transform .2s}
+.ct-submit:hover{background:#0e57bd;transform:translateY(-2px)}
+.ct-submit:focus-visible{outline:3px solid #438bff;outline-offset:3px}
+.ct-submit svg{width:18px;height:18px;flex:none}
+.pv-sec .ct-form-note{margin:0;font-size:13px;line-height:1.9;color:#6b7890}
+.pv-sec .ct-form-err{margin:0;padding:12px 14px;border-radius:13px;background:#fdeeed;color:#a5352b;font-size:14px;line-height:1.8;font-weight:600}
+.pv-sec .ct-form-ok{margin:0;padding:12px 14px;border-radius:13px;background:#e9f7ef;color:#146c48;font-size:14px;line-height:1.8;font-weight:600}
+.ct-form [hidden]{display:none}
+
+/* ---------- contact: tips, audiences ---------- */
+.ct-tips{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px;counter-reset:ct-tip}
+.pv-sec .ct-tips li{counter-increment:ct-tip;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;padding:14px 16px;border:1px solid #e3eaf4;border-radius:15px;background:#fbfcfe;font-size:14.5px;line-height:1.9;color:#3e4d64}
+.ct-tips li:before{content:counter(ct-tip,decimal-leading-zero);display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#eaf2ff;color:#1769e0;font:700 12px/1 Georgia,serif;direction:ltr}
+.pv-sec .ct-tips li.ct-tip-warn{border-color:#f1c9c4;background:#fff6f5;color:#7d1d16}
+.ct-tips li.ct-tip-warn:before{background:#fde7e4;color:#b3261e}
+.ct-aud{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 18px}
+.pv-sec .ct-aud-card{border:1px solid #e3eaf4;border-radius:18px;padding:20px;background:linear-gradient(160deg,#fff,#f7faff)}
+.pv-sec .ct-aud-card h4{margin:0 0 8px;font-size:16.5px;font-weight:700;color:#172033}
+.pv-sec .ct-aud-card p{margin:0;font-size:14px;line-height:1.9;color:#5c687a}
+
+/* ---------- contact: closing ---------- */
+.ct .pv-closing{position:relative;overflow:hidden}
+.ct-closing-bg{position:absolute;inset:0}
+.ct-closing-bg img{width:100%;height:100%;object-fit:cover;opacity:.2}
+.ct-closing-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,37,68,.84),rgba(16,37,68,.96))}
+.ct .pv-closing>*:not(.ct-closing-bg){position:relative;z-index:1}
+.ct .cp-closing>p:not(.cp-kicker){margin-bottom:16px}
+.ct .cp-closing .ct-signature{margin:26px auto 32px;padding-top:22px;border-top:1px solid rgba(255,255,255,.18);font-size:18px;font-weight:650;color:#fff;max-width:42em}
+
+/* ---------- responsive ---------- */
+@media(min-width:981px){.ct-form-figure{position:sticky;top:100px}}
+@media(max-width:980px){
+ .pv-sec .pc-cards3,.ct-mail-grid,.ct-aud,.pc-links{grid-template-columns:1fr}
+ .ct-wa{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ .pv-sec .pc-ov-grid,.ct-form-row{grid-template-columns:1fr}
+ .pc-split{grid-template-columns:1fr}
+ .pc-split>.pv-figure{order:-1}
+ .pc-split>.pv-figure img{height:clamp(200px,52vw,300px)}
+ .pc-hero-p{font-size:14.5px}
+ .pc-intro h2{font-size:21px;line-height:1.8}
+ .pv-sec .pc-future{grid-template-columns:1fr;gap:10px;padding:16px}
+ .pc-faq summary{padding:14px 16px;font-size:14.5px}
+ .pv-sec .pc-faq-a{padding:0 16px 14px}
+ .ct .cp-closing .ct-signature{font-size:16px}
+ .pc-dialog-box{border-radius:20px;padding:20px 18px}
+ .pc-dialog-head h3{font-size:18px}
+ .pc-dialog-foot .pc-dialog-cancel,.pc-dialog-foot .pc-dialog-confirm{flex:1 1 140px}
+}
+

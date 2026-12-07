@@ -7,7 +7,7 @@
   const ACCOUNT_URL = 'https://account.core.kz.ci/#/accounts';
   const getEngineBase = () => {
     const E = window.CORE_ENGINE;
-    return (typeof E === 'string' ? E : (E && E.base)) || 'https://core-engine.yhy878201.workers.dev';
+    return (typeof E === 'string' ? E : E && E.base) || 'https://core-engine.yhy878201.workers.dev';
   };
   const TOKEN_KEY = 'core.token';
   const ACCOUNTS_KEY = 'core.accounts.v1';
@@ -27,47 +27,81 @@
   const getCLogoSrc = () => window.__CORE_C_ICON || '/assets/img/core-c.png?v=0.1.16';
   const getWordmarkSrc = () => window.__CORE_WORDMARK || '/assets/img/core-wordmark.webp?v=0.1.16';
 
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[c]));
+  const esc = (s) =>
+    String(s == null ? '' : s).replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+        })[c],
+    );
 
-  const curLang = () => (window.CoreLang ? window.CoreLang.get() : (document.documentElement.lang || 'en').split('-')[0]);
+  const curLang = () =>
+    window.CoreLang ? window.CoreLang.get() : (document.documentElement.lang || 'en').split('-')[0];
   const isRtl = () => ['ar', 'ur', 'fa'].includes(curLang());
   const L = (ar, en) => (isRtl() ? ar : en);
 
   /* --- Precision Google Material Symbols-Inspired Geometric Icons (24x24) --- */
   const IC = {
-    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
-    chevDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
-    chevEnd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+    close:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    chevDown:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+    chevEnd:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
-    history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.2 2"/></svg>',
-    delTime: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h14M9 6V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2M6 6l.8 12.2A2 2 0 0 0 8.8 20h3.7"/><circle cx="17.5" cy="17.5" r="4.2"/><path d="M17.5 15.6v2l1.3.9"/></svg>',
-    delHist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z"/><path d="M10 11v6M14 11v6"/></svg>',
-    savedCol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v13l-2-1.2"/><path d="M5 7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14l-6-3.6L5 21V7Z"/></svg>',
-    bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17l-6-3.6L6 21V4Z"/></svg>',
-    bookmarkFill: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17l-6-3.6L6 21V4Z"/></svg>',
-    sparkleBadge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20.2 11a1.5 1.5 0 0 1 0 2L12 21.2a1.5 1.5 0 0 1-2 0L1.8 13a1.5 1.5 0 0 1 0-2L10 2.8a1.5 1.5 0 0 1 2 0Z"/><path d="M11 7.8c.4 2.1 1.1 2.8 3.2 3.2-2.1.4-2.8 1.1-3.2 3.2-.4-2.1-1.1-2.8-3.2-3.2 2.1-.4 2.8-1.1 3.2-3.2Z" fill="currentColor" stroke="none"/></svg>',
-    personalizeCard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3.5L12 21l2.5-3H18a2 2 0 0 0 2-2v-5"/><path d="M18.5 2.8c.4 2 .9 2.5 2.9 2.9-2 .4-2.5.9-2.9 2.9-.4-2-.9-2.5-2.9-2.9 2-.4 2.5-.9 2.9-2.9Z" fill="currentColor" stroke="none"/></svg>',
-    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 4.5 6v5.6c0 5.1 3.2 9.7 7.5 11.1 4.3-1.4 7.5-6 7.5-11.1V6L12 2.8Z"/><path d="m9.2 12.2 2 2 3.8-3.9"/></svg>',
-    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8a14.2 14.2 0 0 1 3.8 9.2 14.2 14.2 0 0 1-3.8 9.2 14.2 14.2 0 0 1-3.8-9.2A14.2 14.2 0 0 1 12 2.8Z"/></svg>',
-    langFilter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h7M4 12h5M4 17h6"/><circle cx="15.5" cy="13.5" r="3.8"/><path d="m18.4 16.4 2.6 2.6"/></svg>',
-    globePin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 10.5A9 9 0 1 0 11 20.9"/><path d="M3.2 12h8.5M12 3a13.8 13.8 0 0 0-3.5 9 13.8 13.8 0 0 0 2.2 7.5"/><path d="M17.5 13a3.5 3.5 0 0 0-3.5 3.5c0 2.6 3.5 5.5 3.5 5.5s3.5-2.9 3.5-5.5A3.5 3.5 0 0 0 17.5 13Z"/><circle cx="17.5" cy="16.4" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    history:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.2 2"/></svg>',
+    delTime:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h14M9 6V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2M6 6l.8 12.2A2 2 0 0 0 8.8 20h3.7"/><circle cx="17.5" cy="17.5" r="4.2"/><path d="M17.5 15.6v2l1.3.9"/></svg>',
+    delHist:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z"/><path d="M10 11v6M14 11v6"/></svg>',
+    savedCol:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v13l-2-1.2"/><path d="M5 7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14l-6-3.6L5 21V7Z"/></svg>',
+    bookmark:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17l-6-3.6L6 21V4Z"/></svg>',
+    bookmarkFill:
+      '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17l-6-3.6L6 21V4Z"/></svg>',
+    sparkleBadge:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20.2 11a1.5 1.5 0 0 1 0 2L12 21.2a1.5 1.5 0 0 1-2 0L1.8 13a1.5 1.5 0 0 1 0-2L10 2.8a1.5 1.5 0 0 1 2 0Z"/><path d="M11 7.8c.4 2.1 1.1 2.8 3.2 3.2-2.1.4-2.8 1.1-3.2 3.2-.4-2.1-1.1-2.8-3.2-3.2 2.1-.4 2.8-1.1 3.2-3.2Z" fill="currentColor" stroke="none"/></svg>',
+    personalizeCard:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3.5L12 21l2.5-3H18a2 2 0 0 0 2-2v-5"/><path d="M18.5 2.8c.4 2 .9 2.5 2.9 2.9-2 .4-2.5.9-2.9 2.9-.4-2-.9-2.5-2.9-2.9 2-.4 2.5-.9 2.9-2.9Z" fill="currentColor" stroke="none"/></svg>',
+    shield:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 4.5 6v5.6c0 5.1 3.2 9.7 7.5 11.1 4.3-1.4 7.5-6 7.5-11.1V6L12 2.8Z"/><path d="m9.2 12.2 2 2 3.8-3.9"/></svg>',
+    globe:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8a14.2 14.2 0 0 1 3.8 9.2 14.2 14.2 0 0 1-3.8 9.2 14.2 14.2 0 0 1-3.8-9.2A14.2 14.2 0 0 1 12 2.8Z"/></svg>',
+    langFilter:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h7M4 12h5M4 17h6"/><circle cx="15.5" cy="13.5" r="3.8"/><path d="m18.4 16.4 2.6 2.6"/></svg>',
+    globePin:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 10.5A9 9 0 1 0 11 20.9"/><path d="M3.2 12h8.5M12 3a13.8 13.8 0 0 0-3.5 9 13.8 13.8 0 0 0 2.2 7.5"/><path d="M17.5 13a3.5 3.5 0 0 0-3.5 3.5c0 2.6 3.5 5.5 3.5 5.5s3.5-2.9 3.5-5.5A3.5 3.5 0 0 0 17.5 13Z"/><circle cx="17.5" cy="16.4" r="1.1" fill="currentColor" stroke="none"/></svg>',
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.6 8.6 0 1 0 11 11Z"/></svg>',
-    videoPlay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 7.5A8.5 8.5 0 1 1 4 13"/><path d="M3.5 4.5v3.5H7"/><path d="m10.5 9.2 5 2.8-5 2.8V9.2Z" fill="currentColor" stroke="none"/></svg>',
-    wandSparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 10.5-10.5"/><path d="m13 8 3 3"/><path d="M17.5 3.5v3M16 5h3M8.5 4.5v2.2M7.4 5.6h2.2M19.2 11.5v2.2M18.1 12.6h2.2"/></svg>',
-    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>',
+    videoPlay:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 7.5A8.5 8.5 0 1 1 4 13"/><path d="M3.5 4.5v3.5H7"/><path d="m10.5 9.2 5 2.8-5 2.8V9.2Z" fill="currentColor" stroke="none"/></svg>',
+    wandSparkle:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 10.5-10.5"/><path d="m13 8 3 3"/><path d="M17.5 3.5v3M16 5h3M8.5 4.5v2.2M7.4 5.6h2.2M19.2 11.5v2.2M18.1 12.6h2.2"/></svg>',
+    settings:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>',
     help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M9.4 9.2a2.7 2.7 0 0 1 5.1 1.1c0 1.8-2.5 2.3-2.5 3.8"/><circle cx="12" cy="17.3" r=".9" fill="currentColor" stroke="none"/></svg>',
-    plusCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>',
-    manageUsers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8" r="3.4"/><path d="M3.2 19.5c0-3.2 2.8-5.6 6.3-5.6 1.2 0 2.3.3 3.2.8"/><circle cx="17.5" cy="16.5" r="2.3"/><path d="M17.5 13v1M17.5 19v1M14 16.5h1M20 16.5h1"/></svg>',
-    userCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.6" r="3.1"/><path d="M6.5 18.8c1.3-2.5 3.2-3.7 5.5-3.7s4.2 1.2 5.5 3.7"/></svg>',
-    logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>',
+    plusCircle:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>',
+    manageUsers:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8" r="3.4"/><path d="M3.2 19.5c0-3.2 2.8-5.6 6.3-5.6 1.2 0 2.3.3 3.2.8"/><circle cx="17.5" cy="16.5" r="2.3"/><path d="M17.5 13v1M17.5 19v1M14 16.5h1M20 16.5h1"/></svg>',
+    userCircle:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.6" r="3.1"/><path d="M6.5 18.8c1.3-2.5 3.2-3.7 5.5-3.7s4.2 1.2 5.5 3.7"/></svg>',
+    logout:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>',
     user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.2c1.8-3.5 4.3-5.2 7.5-5.2s5.7 1.7 7.5 5.2"/></svg>',
     ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 14 20 4M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>',
     dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="12" cy="18.5" r="1.75"/></svg>',
-    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.6 4.6"/></svg>',
+    search:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.6 4.6"/></svg>',
     sync: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-15.4-6.4L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.4 6.4L21 16"/><path d="M21 21v-5h-5"/></svg>',
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.6 4.6L19 7.5"/></svg>'
+    check:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.6 4.6L19 7.5"/></svg>',
   };
 
   /* --- 1. Multi-Account Storage & Session State --- */
@@ -82,7 +116,7 @@
     try {
       const raw = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
       if (!Array.isArray(raw)) return [];
-      return raw.filter(a => a && typeof a === 'object' && a.id);
+      return raw.filter((a) => a && typeof a === 'object' && a.id);
     } catch {
       return [];
     }
@@ -98,31 +132,49 @@
     const list = readAccounts();
     if (!list.length) return null;
     const activeId = localStorage.getItem(ACTIVE_ID_KEY) || '';
-    return list.find(a => a.id === activeId) || list[0];
+    return list.find((a) => a.id === activeId) || list[0];
   }
 
   function normalizeUserPayload(u) {
     const obj = u && typeof u === 'object' ? u : {};
-    const rawUser = String(obj.username || obj.handle || obj.login || obj.email || obj.id || '').trim();
-    const cleanUsername = rawUser.replace(/@.*$/, '').replace(/^@+/, '') || ('user_' + Date.now().toString(36).slice(-4));
+    const rawUser = String(
+      obj.username || obj.handle || obj.login || obj.email || obj.id || '',
+    ).trim();
+    const cleanUsername =
+      rawUser.replace(/@.*$/, '').replace(/^@+/, '') || 'user_' + Date.now().toString(36).slice(-4);
     const id = String(obj.id || obj.sub || cleanUsername).trim();
-    const name = String(obj.name || obj.displayName || obj.fullName || cleanUsername || 'Core User').trim();
-    const avatar = String(obj.avatar || obj.picture || obj.photo || obj.avatarUrl || obj.avatar_url || obj.image || obj.photoURL || '').trim();
+    const name = String(
+      obj.name || obj.displayName || obj.fullName || cleanUsername || 'Core User',
+    ).trim();
+    const avatar = String(
+      obj.avatar ||
+        obj.picture ||
+        obj.photo ||
+        obj.avatarUrl ||
+        obj.avatar_url ||
+        obj.image ||
+        obj.photoURL ||
+        '',
+    ).trim();
     return { id, username: cleanUsername, name, avatar };
   }
 
   function upsertAccount(userObj, token) {
     const norm = normalizeUserPayload(userObj);
     const list = readAccounts();
-    const idx = list.findIndex(a => a.id === norm.id || (a.username && a.username.toLowerCase() === norm.username.toLowerCase()));
+    const idx = list.findIndex(
+      (a) =>
+        a.id === norm.id ||
+        (a.username && a.username.toLowerCase() === norm.username.toLowerCase()),
+    );
     const entry = {
       id: norm.id,
       username: norm.username,
       name: norm.name,
       avatar: norm.avatar || (idx >= 0 ? list[idx].avatar : ''),
-      color: (idx >= 0 && list[idx].color) ? list[idx].color : pickColor(norm.id || norm.username),
+      color: idx >= 0 && list[idx].color ? list[idx].color : pickColor(norm.id || norm.username),
       token: token || (idx >= 0 ? list[idx].token : ''),
-      lastActiveAt: Date.now()
+      lastActiveAt: Date.now(),
     };
     if (idx >= 0) list[idx] = Object.assign({}, list[idx], entry);
     else list.unshift(entry);
@@ -135,7 +187,7 @@
 
   function switchAccount(accountId) {
     const list = readAccounts();
-    const target = list.find(a => a.id === accountId);
+    const target = list.find((a) => a.id === accountId);
     if (!target) return false;
     target.lastActiveAt = Date.now();
     writeAccounts(list);
@@ -149,14 +201,14 @@
 
   async function removeAccount(accountId, { serverLogout = true } = {}) {
     const list = readAccounts();
-    const target = list.find(a => a.id === accountId);
+    const target = list.find((a) => a.id === accountId);
     if (serverLogout && target && target.token && canVerifyRemoteEngine()) {
       fetch(getEngineBase() + '/v1/auth/logout', {
         method: 'POST',
-        headers: { 'Authorization': 'Bearer ' + target.token }
+        headers: { Authorization: 'Bearer ' + target.token },
       }).catch(() => {});
     }
-    const remaining = list.filter(a => a.id !== accountId);
+    const remaining = list.filter((a) => a.id !== accountId);
     writeAccounts(remaining);
     const wasActive = (localStorage.getItem(ACTIVE_ID_KEY) || '') === accountId;
     if (remaining.length && wasActive) {
@@ -176,7 +228,7 @@
       if (a.token && canVerifyRemoteEngine()) {
         fetch(getEngineBase() + '/v1/auth/logout', {
           method: 'POST',
-          headers: { 'Authorization': 'Bearer ' + a.token }
+          headers: { Authorization: 'Bearer ' + a.token },
         }).catch(() => {});
       }
     }
@@ -191,7 +243,7 @@
     if (!acct || !acct.token || !canVerifyRemoteEngine()) return;
     try {
       const res = await fetch(getEngineBase() + '/v1/me', {
-        headers: { 'Authorization': 'Bearer ' + acct.token }
+        headers: { Authorization: 'Bearer ' + acct.token },
       });
       if (res.status === 401 || res.status === 403) {
         await removeAccount(acct.id, { serverLogout: false });
@@ -235,7 +287,7 @@
     startAuthTransition();
 
     if (isStandaloneFile()) {
-      await new Promise(r => setTimeout(r, 620));
+      await new Promise((r) => setTimeout(r, 620));
       stopAuthTransition();
       signingIn = false;
       openStandaloneLoginDialog();
@@ -247,7 +299,7 @@
       const res = await fetch(getEngineBase() + '/v1/auth/core-account/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ next: nextPath, prompt: 'none' })
+        body: JSON.stringify({ next: nextPath, prompt: 'none' }),
       });
       const data = await res.json().catch(() => null);
       if (res.ok && data && data.url) {
@@ -260,7 +312,12 @@
       }
       stopAuthTransition();
       signingIn = false;
-      showToast(L('تعذّر بدء تسجيل الدخول حاليًا. يرجى المحاولة لاحقًا.', 'Unable to start sign-in right now. Please try again.'));
+      showToast(
+        L(
+          'تعذّر بدء تسجيل الدخول حاليًا. يرجى المحاولة لاحقًا.',
+          'Unable to start sign-in right now. Please try again.',
+        ),
+      );
     } catch {
       stopAuthTransition();
       signingIn = false;
@@ -321,14 +378,17 @@
       </div>`;
     document.body.appendChild(dlg);
     dlg.querySelector('[data-cancel]').onclick = () => dlg.close();
-    dlg.querySelector('form').onsubmit = e => {
+    dlg.querySelector('form').onsubmit = (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const acct = upsertAccount({
-        name: fd.get('name'),
-        username: fd.get('username'),
-        avatar: fd.get('avatar')
-      }, 'local_' + Date.now().toString(36));
+      const acct = upsertAccount(
+        {
+          name: fd.get('name'),
+          username: fd.get('username'),
+          avatar: fd.get('avatar'),
+        },
+        'local_' + Date.now().toString(36),
+      );
       dlg.close();
       showToast(L(`مرحبًا ${acct.name}`, `Welcome, ${acct.name}`));
     };
@@ -369,8 +429,12 @@
       waBar.appendChild(b);
     }
 
-    for (const sel of ['#im11 .im-topbar > div:last-child', '#im11 .im-resultbar > div:last-child', '#v-visual .vis-top']) {
-      document.querySelectorAll(sel).forEach(box => {
+    for (const sel of [
+      '#im11 .im-topbar > div:last-child',
+      '#im11 .im-resultbar > div:last-child',
+      '#v-visual .vis-top',
+    ]) {
+      document.querySelectorAll(sel).forEach((box) => {
         if (!box.querySelector('.core-sub-authbtn')) {
           const b = document.createElement('button');
           b.type = 'button';
@@ -391,7 +455,7 @@
       btn.setAttribute('aria-label', `${acct.name} (${acct.username})`);
       btn.title = `${acct.name} · ${acct.username}`;
       btn.innerHTML = avatarHtml(acct, 'av-36');
-      btn.onclick = e => {
+      btn.onclick = (e) => {
         e.preventDefault();
         e.stopPropagation();
         openAccountSheet({ anchor: btn });
@@ -409,7 +473,7 @@
       } else {
         btn.innerHTML = `${IC.user}<span class="sub-signin-txt">${esc(label)}</span>`;
       }
-      btn.onclick = e => {
+      btn.onclick = (e) => {
         e.preventDefault();
         e.stopPropagation();
         openAccountSheet({ anchor: btn });
@@ -422,7 +486,9 @@
     const acct = getActiveAccount();
     renderSingleAuthBtn(document.querySelector('header .signin'), acct);
     renderSingleAuthBtn(document.getElementById('sr-sign'), acct);
-    document.querySelectorAll('.core-sub-authbtn, .core-util-auth').forEach(b => renderSingleAuthBtn(b, acct));
+    document
+      .querySelectorAll('.core-sub-authbtn, .core-util-auth')
+      .forEach((b) => renderSingleAuthBtn(b, acct));
   }
 
   function emitAuthChange() {
@@ -430,11 +496,14 @@
     if (accountSheetEl && !accountSheetEl.hidden) renderAccountSheet();
     const utilHost = document.getElementById('v-account-pages');
     if (utilHost && !utilHost.hidden) renderActiveUtilityPage();
-    window.dispatchEvent(new CustomEvent('core-account-change', { detail: { account: getActiveAccount() } }));
+    window.dispatchEvent(
+      new CustomEvent('core-account-change', { detail: { account: getActiveAccount() } }),
+    );
   }
 
   /* --- 5. Toast Notification with Optional Undo --- */
-  let toastEl = null, toastTimer = 0;
+  let toastEl = null,
+    toastTimer = 0;
   function showToast(message, { actionLabel = '', onAction = null, ms = 4200 } = {}) {
     if (!toastEl) {
       toastEl = document.createElement('div');
@@ -447,8 +516,11 @@
     }
     clearTimeout(toastTimer);
     toastEl.dir = isRtl() ? 'rtl' : 'ltr';
-    toastEl.innerHTML = `<span class="core-toast-msg">${esc(message)}</span>` +
-      (actionLabel ? `<button type="button" class="core-toast-act">${esc(actionLabel)}</button>` : '');
+    toastEl.innerHTML =
+      `<span class="core-toast-msg">${esc(message)}</span>` +
+      (actionLabel
+        ? `<button type="button" class="core-toast-act">${esc(actionLabel)}</button>`
+        : '');
     if (actionLabel && typeof onAction === 'function') {
       toastEl.querySelector('.core-toast-act').onclick = () => {
         clearTimeout(toastTimer);
@@ -457,7 +529,9 @@
       };
     }
     toastEl.hidden = false;
-    toastTimer = setTimeout(() => { if (toastEl) toastEl.hidden = true; }, ms);
+    toastTimer = setTimeout(() => {
+      if (toastEl) toastEl.hidden = true;
+    }, ms);
   }
 
   /* --- 6. Flagship Google Material You Account Sheet (Popover on Desktop, Sheet on Mobile) --- */
@@ -472,7 +546,7 @@
     accountSheetEl.id = 'core-account-sheet';
     accountSheetEl.className = 'core-sheet-backdrop';
     accountSheetEl.hidden = true;
-    accountSheetEl.addEventListener('click', e => {
+    accountSheetEl.addEventListener('click', (e) => {
       if (e.target === accountSheetEl) closeAccountSheet();
     });
     document.body.appendChild(accountSheetEl);
@@ -489,7 +563,7 @@
   function curLangName() {
     const c = curLang();
     const list = window.CoreLang?.list?.() || [];
-    return list.find(x => x.c === c)?.n || c.toUpperCase();
+    return list.find((x) => x.c === c)?.n || c.toUpperCase();
   }
 
   function openAccountSheet({ fromRoute = false, anchor = null } = {}) {
@@ -501,10 +575,12 @@
     if (anchor && anchor.getBoundingClientRect && window.innerWidth > 640) {
       const r = anchor.getBoundingClientRect();
       if (r.width > 0) {
-        side = (r.left + r.width / 2) < (window.innerWidth / 2) ? 'left' : 'right';
+        side = r.left + r.width / 2 < window.innerWidth / 2 ? 'left' : 'right';
         const popW = Math.min(window.innerWidth - 32, 408);
-        const rawLeft = side === 'left' ? r.left : (r.right - popW);
-        const clampedLeft = Math.round(Math.max(16, Math.min(window.innerWidth - popW - 16, rawLeft)));
+        const rawLeft = side === 'left' ? r.left : r.right - popW;
+        const clampedLeft = Math.round(
+          Math.max(16, Math.min(window.innerWidth - popW - 16, rawLeft)),
+        );
         accountSheetEl.style.setProperty('--pop-left', clampedLeft + 'px');
       }
     }
@@ -538,7 +614,7 @@
     if (!accountSheetEl) return;
     const active = getActiveAccount();
     const all = readAccounts();
-    const others = active ? all.filter(a => a.id !== active.id) : [];
+    const others = active ? all.filter((a) => a.id !== active.id) : [];
     const histSaving = window.CoreSearchHistory?.isSavingEnabled?.() !== false;
     const favCount = window.CoreFavorites?.list?.()?.length || 0;
     const safeMode = window.CoreSafeSearch?.getMode?.() || 'filter';
@@ -556,7 +632,9 @@
         </header>
 
         <div class="core-acct-scroll">
-          ${active ? `
+          ${
+            active
+              ? `
             <div class="core-m3-group core-acct-switcher ${switcherExpanded ? 'is-open' : ''}">
               <button type="button" class="core-acct-primary" data-toggle-switcher aria-expanded="${switcherExpanded}">
                 ${avatarHtml(active, 'av-54')}
@@ -567,9 +645,13 @@
                 <span class="core-chev-pill ${switcherExpanded ? 'rot' : ''}">${IC.chevDown}</span>
               </button>
 
-              ${switcherExpanded ? `
+              ${
+                switcherExpanded
+                  ? `
                 <div class="core-switcher-body">
-                  ${others.map(acc => `
+                  ${others
+                    .map(
+                      (acc) => `
                     <div class="core-other-acct-wrap">
                       <button type="button" class="core-other-acct" data-switch-id="${esc(acc.id)}">
                         ${avatarHtml(acc, 'av-36')}
@@ -580,7 +662,9 @@
                       </button>
                       ${manageMode ? `<button type="button" class="core-rm-acct" data-remove-id="${esc(acc.id)}" title="${esc(L('إزالة من هذا الجهاز', 'Remove from device'))}">${IC.close}</button>` : ''}
                     </div>
-                  `).join('')}
+                  `,
+                    )
+                    .join('')}
 
                   <button type="button" class="core-switcher-action" data-add-account>
                     <span class="core-act-circle">${IC.plusCircle}</span>
@@ -592,14 +676,17 @@
                     <span>${esc(manageMode ? L('تم الانتهاء من الإدارة', 'Done managing') : L('إدارة الحسابات على هذا الجهاز', 'Manage accounts on this device'))}</span>
                   </button>
                 </div>
-              ` : ''}
+              `
+                  : ''
+              }
             </div>
 
             <a class="core-manage-pill" href="${ACCOUNT_URL}" target="_blank" rel="noopener noreferrer">
               <img class="core-c-mark" src="${esc(getCLogoSrc())}" alt="" width="22" height="22">
               <span>${isRtl() ? 'إدارة حسابك على <bdi>Core</bdi>' : 'Manage your Core Account'}</span>
             </a>
-          ` : `
+          `
+              : `
             <div class="core-m3-group core-guest-card">
               <div class="core-guest-head">
                 <img class="core-c-mark lg" src="${esc(getCLogoSrc())}" alt="Core" width="44" height="44">
@@ -612,7 +699,8 @@
                 <span>${esc(L('تسجيل الدخول', 'Sign in'))}</span>
               </button>
             </div>
-          `}
+          `
+          }
 
           <div class="core-m3-group">
             <button type="button" class="core-m3-row" data-nav="#/history">
@@ -663,14 +751,18 @@
             </button>
           </div>
 
-          ${active ? `
+          ${
+            active
+              ? `
             <div class="core-signout-row">
               <button type="button" class="core-signout-pill" data-logout-all>
                 <span class="core-row-ic">${IC.logout}</span>
                 <span>${esc(L('تسجيل الخروج', 'Sign out'))}</span>
               </button>
             </div>
-          ` : ''}
+          `
+              : ''
+          }
 
           <footer class="core-acct-legal">
             <a href="/privacy/" data-nav="#/privacy">${esc(L('سياسة الخصوصية', 'Privacy Policy'))}</a>
@@ -682,12 +774,16 @@
     `;
 
     accountSheetEl.querySelector('[data-close-sheet]').onclick = closeAccountSheet;
-    accountSheetEl.querySelector('[data-sheet-home]').onclick = e => {
+    accountSheetEl.querySelector('[data-sheet-home]').onclick = (e) => {
       e.preventDefault();
       navFromSheet('#/');
     };
     const tog = accountSheetEl.querySelector('[data-toggle-switcher]');
-    if (tog) tog.onclick = () => { switcherExpanded = !switcherExpanded; renderAccountSheet(); };
+    if (tog)
+      tog.onclick = () => {
+        switcherExpanded = !switcherExpanded;
+        renderAccountSheet();
+      };
 
     const signBtn = accountSheetEl.querySelector('[data-signin-primary]');
     if (signBtn) signBtn.onclick = () => startLogin({ addAccount: false });
@@ -696,24 +792,28 @@
     if (addBtn) addBtn.onclick = () => startLogin({ addAccount: true });
 
     const mngBtn = accountSheetEl.querySelector('[data-manage-device]');
-    if (mngBtn) mngBtn.onclick = () => { closeAccountSheet(); location.href = ACCOUNT_URL; };
+    if (mngBtn)
+      mngBtn.onclick = () => {
+        closeAccountSheet();
+        location.href = ACCOUNT_URL;
+      };
 
-    accountSheetEl.querySelectorAll('[data-switch-id]').forEach(b => {
+    accountSheetEl.querySelectorAll('[data-switch-id]').forEach((b) => {
       b.onclick = () => {
         switchAccount(b.dataset.switchId);
         switcherExpanded = false;
         closeAccountSheet();
       };
     });
-    accountSheetEl.querySelectorAll('[data-remove-id]').forEach(b => {
-      b.onclick = async e => {
+    accountSheetEl.querySelectorAll('[data-remove-id]').forEach((b) => {
+      b.onclick = async (e) => {
         e.stopPropagation();
         await removeAccount(b.dataset.removeId);
         showToast(L('تمت إزالة الحساب من هذا الجهاز', 'Account removed from device'));
       };
     });
-    accountSheetEl.querySelectorAll('[data-nav]').forEach(el => {
-      el.onclick = e => {
+    accountSheetEl.querySelectorAll('[data-nav]').forEach((el) => {
+      el.onclick = (e) => {
         e.preventDefault();
         navFromSheet(el.dataset.nav);
       };
@@ -725,10 +825,11 @@
     if (helpBtn) helpBtn.onclick = () => openHelpDialog();
 
     const outBtn = accountSheetEl.querySelector('[data-logout-all]');
-    if (outBtn) outBtn.onclick = async () => {
-      await logoutAll();
-      closeAccountSheet();
-    };
+    if (outBtn)
+      outBtn.onclick = async () => {
+        await logoutAll();
+        closeAccountSheet();
+      };
   }
 
   /* --- 7. Delete Search History Dialog (Exact 5 Time Ranges + Undo) --- */
@@ -742,13 +843,14 @@
 
     const ranges = [
       { key: '30m', ar: 'حذف آخر 30 دقيقة', en: 'Delete last 30 minutes' },
-      { key: '1h',  ar: 'حذف آخر ساعة',     en: 'Delete last hour' },
-      { key: '3h',  ar: 'حذف آخر 3 ساعات',  en: 'Delete last 3 hours' },
-      { key: '24h', ar: 'حذف آخر يوم',      en: 'Delete last 24 hours' },
-      { key: 'all', ar: 'حذف البحث كامل',   en: 'Delete all search history', danger: true }
+      { key: '1h', ar: 'حذف آخر ساعة', en: 'Delete last hour' },
+      { key: '3h', ar: 'حذف آخر 3 ساعات', en: 'Delete last 3 hours' },
+      { key: '24h', ar: 'حذف آخر يوم', en: 'Delete last 24 hours' },
+      { key: 'all', ar: 'حذف البحث كامل', en: 'Delete all search history', danger: true },
     ];
 
-    const countFor = k => window.CoreSearchHistory?.countByRange ? window.CoreSearchHistory.countByRange(k) : 0;
+    const countFor = (k) =>
+      window.CoreSearchHistory?.countByRange ? window.CoreSearchHistory.countByRange(k) : 0;
 
     dlg.innerHTML = `
       <div class="core-m3-dlg-box">
@@ -758,37 +860,43 @@
         </div>
         <p class="core-m3-dlg-sub">${esc(L('اختر النطاق الزمني الذي تريد حذف عمليات البحث المسجّلة خلاله من حسابك الحالي:', 'Choose the time range to remove from your active account’s search history:'))}</p>
         <div class="core-del-range-list">
-          ${ranges.map(r => {
-            const c = countFor(r.key);
-            return `
+          ${ranges
+            .map((r) => {
+              const c = countFor(r.key);
+              return `
               <button type="button" class="core-del-range-item ${r.danger ? 'danger' : ''}" data-range="${r.key}">
                 <span class="core-del-ic">${r.danger ? IC.delHist : IC.delTime}</span>
                 <span class="core-del-lbl">${esc(L(r.ar, r.en))}</span>
                 <span class="core-del-cnt">${c}</span>
               </button>`;
-          }).join('')}
+            })
+            .join('')}
         </div>
       </div>`;
     document.body.appendChild(dlg);
     dlg.querySelector('[data-close]').onclick = () => dlg.close();
-    dlg.querySelectorAll('[data-range]').forEach(btn => {
+    dlg.querySelectorAll('[data-range]').forEach((btn) => {
       btn.onclick = () => {
         const rk = btn.dataset.range;
-        const res = window.CoreSearchHistory?.deleteByRange ? window.CoreSearchHistory.deleteByRange(rk) : { removed: 0, restore: null };
+        const res = window.CoreSearchHistory?.deleteByRange
+          ? window.CoreSearchHistory.deleteByRange(rk)
+          : { removed: 0, restore: null };
         dlg.close();
         if (typeof onDeleted === 'function') onDeleted();
         if (accountSheetEl && !accountSheetEl.hidden) renderAccountSheet();
-        const labelObj = ranges.find(x => x.key === rk);
+        const labelObj = ranges.find((x) => x.key === rk);
         showToast(
           L(`تم تنفيذ: ${labelObj.ar}`, `${labelObj.en} completed`),
-          res.restore ? {
-            actionLabel: L('تراجع', 'Undo'),
-            onAction: () => {
-              res.restore();
-              if (typeof onDeleted === 'function') onDeleted();
-              showToast(L('تمت استعادة سجلّ البحث', 'Search history restored'));
-            }
-          } : {}
+          res.restore
+            ? {
+                actionLabel: L('تراجع', 'Undo'),
+                onAction: () => {
+                  res.restore();
+                  if (typeof onDeleted === 'function') onDeleted();
+                  showToast(L('تمت استعادة سجلّ البحث', 'Search history restored'));
+                },
+              }
+            : {},
         );
       };
     });
@@ -822,16 +930,16 @@
             <strong>${esc(L('الخصوصية وحماية البيانات', 'Privacy & Data Protection'))}</strong>
             <small>${esc(L('كيف يُحفظ سجلّك محليًا لكل حساب مع خيارات الحذف الفوري.', 'How per-account history is stored and deleted anytime.'))}</small>
           </a>
-          <a class="core-help-item" href="mailto:help-desk@coree.uu.me">
+          <a class="core-help-item" href="mailto:help-desk\u0040coree.uu.me">
             <strong>${esc(L('التواصل مع فريق الدعم', 'Contact Core Support'))}</strong>
-            <small dir="ltr">help-desk@coree.uu.me</small>
+            <small dir="ltr">help-desk\u0040coree.uu.me</small>
           </a>
         </div>
       </div>`;
     document.body.appendChild(dlg);
     dlg.querySelector('[data-close]').onclick = () => dlg.close();
-    dlg.querySelectorAll('[data-hnav]').forEach(a => {
-      a.onclick = e => {
+    dlg.querySelectorAll('[data-hnav]').forEach((a) => {
+      a.onclick = (e) => {
         e.preventDefault();
         dlg.close();
         navFromSheet(a.dataset.hnav);
@@ -891,7 +999,7 @@
     return `
       <footer class="core-util-footer">
         <div class="core-util-footlinks">
-          <a href="mailto:hello@coree.uu.me">${esc(L('الملاحظات', 'Feedback'))}</a>
+          <a href="mailto:hello\u0040coree.uu.me">${esc(L('الملاحظات', 'Feedback'))}</a>
           <button type="button" data-util-help>${esc(L('مساعدة', 'Help'))}</button>
           <a href="/privacy/" data-route="#/privacy">${esc(L('الخصوصية', 'Privacy'))}</a>
           <a href="/terms/" data-route="#/terms">${esc(L('البنود', 'Terms'))}</a>
@@ -918,13 +1026,19 @@
     const vidMode = window.CoreUserPrefs?.get?.('videoAutoplay') || 'on';
     const trendOn = window.CoreUserPrefs?.get?.('trendingAutocomplete') !== false;
 
-    const themeLabel = themeMode === 'system'
-      ? L('المظهر التلقائي للجهاز', 'Device default')
-      : themeMode === 'dark' ? L('مفعَّل', 'On') : L('متوقّف', 'Off');
+    const themeLabel =
+      themeMode === 'system'
+        ? L('المظهر التلقائي للجهاز', 'Device default')
+        : themeMode === 'dark'
+          ? L('مفعَّل', 'On')
+          : L('متوقّف', 'Off');
 
-    const vidLabel = vidMode === 'off'
-      ? L('متوقّف', 'Off')
-      : vidMode === 'wifi' ? L('على شبكة Wi‑Fi فقط', 'Only on Wi‑Fi') : L('مفعَّل', 'On');
+    const vidLabel =
+      vidMode === 'off'
+        ? L('متوقّف', 'Off')
+        : vidMode === 'wifi'
+          ? L('على شبكة Wi‑Fi فقط', 'Only on Wi‑Fi')
+          : L('مفعَّل', 'On');
 
     host.dir = isRtl() ? 'rtl' : 'ltr';
     host.innerHTML = `
@@ -941,7 +1055,9 @@
       </div>
 
       <div class="core-util-container">
-        ${settingsTab === 'privacy' ? `
+        ${
+          settingsTab === 'privacy'
+            ? `
           <section class="core-set-sec">
             <h2>${esc(L('النشاط', 'Activity'))}</h2>
             <p class="core-sec-desc">${esc(L('عند حفظ السجلّ في حسابك، يمكن لـ Core مزامنته وتخصيص تجربتك عبر أجهزتك.', 'When history is saved to your account, Core keeps your searches accessible and synced.'))}</p>
@@ -984,7 +1100,8 @@
               </a>
             </div>
           </section>
-        ` : `
+        `
+            : `
           <section class="core-set-sec">
             <h2>${esc(L('اللغة', 'Language'))}</h2>
             <p class="core-sec-desc">${esc(L('يمكنك إدارة اللغة التي يتم بها عرض بحث Core، كما يمكنك تحديد المنطقة المفضّلة للنتائج التي تُعرض لك.', 'Manage the display language used across Core and choose your preferred region for search results.'))}</p>
@@ -1020,13 +1137,14 @@
               </div>
             </div>
           </section>
-        `}
+        `
+        }
       </div>
       ${utilFooterHtml()}
     `;
 
     syncButtons();
-    host.querySelectorAll('[data-stab]').forEach(b => {
+    host.querySelectorAll('[data-stab]').forEach((b) => {
       b.onclick = () => {
         settingsTab = b.dataset.stab;
         renderSettingsView(host, new URLSearchParams('tab=' + settingsTab));
@@ -1041,33 +1159,37 @@
       };
     }
     const themeBtn = host.querySelector('[data-open-theme-dlg]');
-    if (themeBtn) themeBtn.onclick = () => openRadioChoiceDialog({
-      title: L('المظهر الداكن', 'Dark theme'),
-      current: themeMode,
-      options: [
-        { v: 'system', ar: 'المظهر التلقائي للجهاز', en: 'Device default' },
-        { v: 'dark',   ar: 'مفعَّل',                 en: 'On' },
-        { v: 'light',  ar: 'متوقّف',                 en: 'Off' }
-      ],
-      onSelect: val => {
-        window.CoreUserPrefs.set('themeMode', val);
-        renderSettingsView(host, params);
-      }
-    });
+    if (themeBtn)
+      themeBtn.onclick = () =>
+        openRadioChoiceDialog({
+          title: L('المظهر الداكن', 'Dark theme'),
+          current: themeMode,
+          options: [
+            { v: 'system', ar: 'المظهر التلقائي للجهاز', en: 'Device default' },
+            { v: 'dark', ar: 'مفعَّل', en: 'On' },
+            { v: 'light', ar: 'متوقّف', en: 'Off' },
+          ],
+          onSelect: (val) => {
+            window.CoreUserPrefs.set('themeMode', val);
+            renderSettingsView(host, params);
+          },
+        });
     const vidBtn = host.querySelector('[data-open-video-dlg]');
-    if (vidBtn) vidBtn.onclick = () => openRadioChoiceDialog({
-      title: L('تشغيل معاينات الفيديوهات تلقائيًا', 'Autoplay video previews'),
-      current: vidMode,
-      options: [
-        { v: 'on',   ar: 'مفعَّل',                en: 'On' },
-        { v: 'wifi', ar: 'على شبكة Wi‑Fi فقط',    en: 'Only on Wi‑Fi' },
-        { v: 'off',  ar: 'متوقّف',                en: 'Off' }
-      ],
-      onSelect: val => {
-        window.CoreUserPrefs.set('videoAutoplay', val);
-        renderSettingsView(host, params);
-      }
-    });
+    if (vidBtn)
+      vidBtn.onclick = () =>
+        openRadioChoiceDialog({
+          title: L('تشغيل معاينات الفيديوهات تلقائيًا', 'Autoplay video previews'),
+          current: vidMode,
+          options: [
+            { v: 'on', ar: 'مفعَّل', en: 'On' },
+            { v: 'wifi', ar: 'على شبكة Wi‑Fi فقط', en: 'Only on Wi‑Fi' },
+            { v: 'off', ar: 'متوقّف', en: 'Off' },
+          ],
+          onSelect: (val) => {
+            window.CoreUserPrefs.set('videoAutoplay', val);
+            renderSettingsView(host, params);
+          },
+        });
     bindUtilHelp(host);
   }
 
@@ -1085,17 +1207,21 @@
           <button type="button" class="core-icon-close sm" data-close aria-label="${esc(L('إغلاق', 'Close'))}">${IC.close}</button>
         </div>
         <div class="core-radio-dlg-list">
-          ${options.map(o => `
+          ${options
+            .map(
+              (o) => `
             <button type="button" class="core-radio-dlg-item ${o.v === current ? 'sel' : ''}" data-val="${esc(o.v)}">
               <span class="radio-dot"><i></i></span>
               <span>${esc(L(o.ar, o.en))}</span>
             </button>
-          `).join('')}
+          `,
+            )
+            .join('')}
         </div>
       </div>`;
     document.body.appendChild(dlg);
     dlg.querySelector('[data-close]').onclick = () => dlg.close();
-    dlg.querySelectorAll('[data-val]').forEach(b => {
+    dlg.querySelectorAll('[data-val]').forEach((b) => {
       b.onclick = () => {
         dlg.close();
         onSelect(b.dataset.val);
@@ -1155,7 +1281,7 @@
       ${utilFooterHtml()}
     `;
     syncButtons();
-    host.querySelectorAll('[data-sw]').forEach(b => {
+    host.querySelectorAll('[data-sw]').forEach((b) => {
       b.onclick = () => {
         const k = b.dataset.sw;
         if (k === 'pers') window.CoreUserPrefs.set('personalizeSearch', !persOn);
@@ -1177,23 +1303,28 @@
         id: 'filter',
         arTitle: 'فلترة',
         enTitle: 'Filter',
-        arDesc: 'يساهم هذا الخيار في فلترة الصور والنصوص والروابط الفاضحة وحجب نوافذ البحث عند البحث عن محتوى للبالغين.',
-        enDesc: 'Helps filter out explicit images, text, links, and hides search windows on adult queries.'
+        arDesc:
+          'يساهم هذا الخيار في فلترة الصور والنصوص والروابط الفاضحة وحجب نوافذ البحث عند البحث عن محتوى للبالغين.',
+        enDesc:
+          'Helps filter out explicit images, text, links, and hides search windows on adult queries.',
       },
       {
         id: 'blur',
         arTitle: 'تمويه',
         enTitle: 'Blur',
-        arDesc: 'يساعد هذا الخيار في تمويه الصور والفيديوهات الفاضحة، ولكن قد يتم عرض النصوص والروابط العادية.',
-        enDesc: 'Helps blur sensitive images and video previews while still showing standard text and web links.'
+        arDesc:
+          'يساعد هذا الخيار في تمويه الصور والفيديوهات الفاضحة، ولكن قد يتم عرض النصوص والروابط العادية.',
+        enDesc:
+          'Helps blur sensitive images and video previews while still showing standard text and web links.',
       },
       {
         id: 'off',
         arTitle: 'إيقاف',
         enTitle: 'Off',
         arDesc: 'يعرض هذا الخيار جميع النتائج ذات الصلة بالبحث، حتى إذا تضمّنت محتوًى فاضحًا.',
-        enDesc: 'Shows all relevant results for your search, even if they contain explicit content.'
-      }
+        enDesc:
+          'Shows all relevant results for your search, even if they contain explicit content.',
+      },
     ];
 
     host.dir = isRtl() ? 'rtl' : 'ltr';
@@ -1204,7 +1335,9 @@
         <p class="core-util-lead">${esc(L('تُساعدك ميزة «البحث الآمن» في إدارة المحتوى الفاضح ضمن نتائج البحث على Core، مثل النشاط الجنسي والمشاهد الحساسة. ينطبق هذا الإعداد على هذا المتصفح وعلى أي عمليات بحث تُجريها.', 'SafeSearch helps manage explicit content in your Core search results. This setting applies across Web, Images, and Videos on this browser.'))}</p>
 
         <div class="core-safe-stack" role="radiogroup" aria-label="${esc(L('إعداد البحث الآمن', 'SafeSearch mode'))}">
-          ${options.map(o => `
+          ${options
+            .map(
+              (o) => `
             <button type="button" role="radio" aria-checked="${cur === o.id}" class="core-safe-opt ${cur === o.id ? 'selected' : ''}" data-safemode="${o.id}">
               <div class="core-safe-opt-txt">
                 <strong>${esc(L(o.arTitle, o.enTitle))}</strong>
@@ -1212,7 +1345,9 @@
               </div>
               <span class="radio-dot"><i></i></span>
             </button>
-          `).join('')}
+          `,
+            )
+            .join('')}
         </div>
 
         <details class="core-safe-more">
@@ -1229,12 +1364,17 @@
     `;
 
     syncButtons();
-    host.querySelectorAll('[data-safemode]').forEach(btn => {
+    host.querySelectorAll('[data-safemode]').forEach((btn) => {
       btn.onclick = () => {
         const m = btn.dataset.safemode;
         window.CoreSafeSearch?.setMode?.(m);
         renderSafeSearchView(host);
-        showToast(L(`تم ضبط البحث الآمن على: ${safeModeLabel(m)}`, `SafeSearch set to: ${safeModeLabel(m)}`));
+        showToast(
+          L(
+            `تم ضبط البحث الآمن على: ${safeModeLabel(m)}`,
+            `SafeSearch set to: ${safeModeLabel(m)}`,
+          ),
+        );
       };
     });
     bindUtilHelp(host);
@@ -1244,16 +1384,17 @@
   function renderPreferencesView(host) {
     const c = curLang();
     const langs = window.CoreLang?.list?.() || [];
-    const curLangObj = langs.find(x => x.c === c) || { c, n: c.toUpperCase() };
+    const curLangObj = langs.find((x) => x.c === c) || { c, n: c.toUpperCase() };
     const resLang = window.CoreUserPrefs?.get?.('resultsLang') || 'auto';
-    const resLangLabel = resLang === 'auto'
-      ? c.toUpperCase()
-      : (langs.find(x => x.c === resLang)?.c || resLang).toUpperCase();
+    const resLangLabel =
+      resLang === 'auto'
+        ? c.toUpperCase()
+        : (langs.find((x) => x.c === resLang)?.c || resLang).toUpperCase();
     const place = window.CoreRegion?.getPlace?.();
     const regionLabel = place?.label || L('المنطقة الحالية', 'Current region');
 
     const quickCodes = ['ar', 'en', 'fr', 'es', 'de', 'tr', 'ru', 'zh'];
-    const quickLangs = quickCodes.map(code => langs.find(x => x.c === code)).filter(Boolean);
+    const quickLangs = quickCodes.map((code) => langs.find((x) => x.c === code)).filter(Boolean);
 
     host.dir = isRtl() ? 'rtl' : 'ltr';
     host.innerHTML = `
@@ -1272,11 +1413,15 @@
             </button>
           </div>
           <div class="core-quick-langs" aria-label="${esc(L('تبديل سريع للغة', 'Quick language switch'))}">
-            ${quickLangs.map(l => `
+            ${quickLangs
+              .map(
+                (l) => `
               <button type="button" class="core-qlang-chip ${l.c === c ? 'active' : ''}" data-pick-lang="${esc(l.c)}">
                 <span>${esc(l.n)}</span>
               </button>
-            `).join('')}
+            `,
+              )
+              .join('')}
             <button type="button" class="core-qlang-chip more" data-open-display-lang>
               <span>${esc(L('كل اللغات (22)…', 'All 22 languages…'))}</span>
             </button>
@@ -1305,26 +1450,28 @@
     `;
 
     syncButtons();
-    host.querySelectorAll('[data-open-display-lang]').forEach(btn => {
-      btn.onclick = () => openLanguageModal({
-        title: L('اختيار لغة العرض (22 لغة)', 'Select display language (22)'),
-        current: c,
-        includeAuto: false,
-        onPick: code => {
-          window.CoreLang?.set?.(code);
+    host.querySelectorAll('[data-open-display-lang]').forEach((btn) => {
+      btn.onclick = () =>
+        openLanguageModal({
+          title: L('اختيار لغة العرض (22 لغة)', 'Select display language (22)'),
+          current: c,
+          includeAuto: false,
+          onPick: (code) => {
+            window.CoreLang?.set?.(code);
+            renderPreferencesView(host);
+          },
+        });
+    });
+    host.querySelector('[data-open-results-lang]').onclick = () =>
+      openLanguageModal({
+        title: L('فلتر لغة النتائج', 'Results language filter'),
+        current: resLang,
+        includeAuto: true,
+        onPick: (code) => {
+          window.CoreUserPrefs?.set?.('resultsLang', code);
           renderPreferencesView(host);
-        }
+        },
       });
-    });
-    host.querySelector('[data-open-results-lang]').onclick = () => openLanguageModal({
-      title: L('فلتر لغة النتائج', 'Results language filter'),
-      current: resLang,
-      includeAuto: true,
-      onPick: code => {
-        window.CoreUserPrefs?.set?.('resultsLang', code);
-        renderPreferencesView(host);
-      }
-    });
     host.querySelector('[data-open-region-picker]').onclick = () => {
       window.CoreRegion?.openPicker?.();
       const obs = new MutationObserver(() => {
@@ -1336,7 +1483,7 @@
       obs.observe(document.body, { attributes: true, subtree: true, childList: true });
       setTimeout(() => obs.disconnect(), 20000);
     };
-    host.querySelectorAll('[data-pick-lang]').forEach(b => {
+    host.querySelectorAll('[data-pick-lang]').forEach((b) => {
       b.onclick = () => {
         window.CoreLang?.set?.(b.dataset.pickLang);
         renderPreferencesView(host);
@@ -1368,13 +1515,17 @@
           <input type="search" id="core-lang-filter" placeholder="${esc(L('ابحث عن لغة…', 'Search languages…'))}" autocomplete="off">
         </div>
         <div class="core-lang-modal-list" id="core-lang-modal-list">
-          ${items.map(l => `
+          ${items
+            .map(
+              (l) => `
             <button type="button" class="core-radio-dlg-item ${l.c === current ? 'sel' : ''}" data-lcode="${esc(l.c)}" data-lname="${esc(l.n.toLowerCase())}">
               <span class="radio-dot"><i></i></span>
               <span>${esc(l.n)}</span>
               ${l.c !== 'auto' ? `<small dir="ltr">${esc(l.c.toUpperCase())}</small>` : ''}
             </button>
-          `).join('')}
+          `,
+            )
+            .join('')}
         </div>
       </div>`;
     document.body.appendChild(dlg);
@@ -1382,11 +1533,11 @@
     const inp = dlg.querySelector('#core-lang-filter');
     inp.oninput = () => {
       const q = inp.value.trim().toLowerCase();
-      dlg.querySelectorAll('[data-lcode]').forEach(b => {
+      dlg.querySelectorAll('[data-lcode]').forEach((b) => {
         b.hidden = Boolean(q && !b.dataset.lname.includes(q) && !b.dataset.lcode.includes(q));
       });
     };
-    dlg.querySelectorAll('[data-lcode]').forEach(b => {
+    dlg.querySelectorAll('[data-lcode]').forEach((b) => {
       b.onclick = () => {
         dlg.close();
         onPick(b.dataset.lcode);
@@ -1427,7 +1578,7 @@
       islam: L('إسلامي', 'Islamic'),
       audio: L('صوتيات', 'Audio'),
       ai: 'Core AI',
-      research: L('أبحاث', 'Research')
+      research: L('أبحاث', 'Research'),
     };
     return map[sec] || map.all;
   }
@@ -1439,9 +1590,15 @@
     const saving = H?.isSavingEnabled?.() !== false;
     const pendingSync = H?.sync?.getPending?.()?.length || 0;
 
-    const filtered = allItems.filter(it => {
+    const filtered = allItems.filter((it) => {
       if (historyFilterSec !== 'all' && (it.section || 'all') !== historyFilterSec) return false;
-      if (historySearchQ && !String(it.q || '').toLowerCase().includes(historySearchQ.toLowerCase())) return false;
+      if (
+        historySearchQ &&
+        !String(it.q || '')
+          .toLowerCase()
+          .includes(historySearchQ.toLowerCase())
+      )
+        return false;
       return true;
     });
 
@@ -1461,7 +1618,7 @@
       { id: 'images', l: L('الصور', 'Images') },
       { id: 'videos', l: L('الفيديو', 'Videos') },
       { id: 'islam', l: L('البحث الإسلامي', 'Islamic') },
-      { id: 'audio', l: L('الصوتيات', 'Audio') }
+      { id: 'audio', l: L('الصوتيات', 'Audio') },
     ];
 
     host.dir = isRtl() ? 'rtl' : 'ltr';
@@ -1497,17 +1654,22 @@
         </div>
 
         <div class="core-filter-chips">
-          ${secTabs.map(t => `<button type="button" class="core-fchip ${historyFilterSec === t.id ? 'active' : ''}" data-hsec="${t.id}">${esc(t.l)}</button>`).join('')}
+          ${secTabs.map((t) => `<button type="button" class="core-fchip ${historyFilterSec === t.id ? 'active' : ''}" data-hsec="${t.id}">${esc(t.l)}</button>`).join('')}
         </div>
 
-        ${groups.length ? groups.map(g => `
+        ${
+          groups.length
+            ? groups
+                .map(
+                  (g) => `
           <div class="core-timeline-sec">
             <h3 class="core-timeline-date">${esc(g.label)}</h3>
             <div class="core-set-stack">
-              ${g.items.map(it => {
-                const sec = it.section || 'all';
-                const href = `#/search?q=${encodeURIComponent(it.q)}${sec !== 'all' ? '&tab=' + encodeURIComponent(sec) : ''}`;
-                return `
+              ${g.items
+                .map((it) => {
+                  const sec = it.section || 'all';
+                  const href = `#/search?q=${encodeURIComponent(it.q)}${sec !== 'all' ? '&tab=' + encodeURIComponent(sec) : ''}`;
+                  return `
                   <div class="core-hist-item">
                     <a class="core-hist-link" href="${esc(href)}" data-route="${esc(href)}">
                       <span class="core-hist-ic">${IC.search}</span>
@@ -1518,16 +1680,21 @@
                     </a>
                     <button type="button" class="core-hist-del" data-del-id="${esc(it.id)}" aria-label="${esc(L('حذف', 'Remove'))}">${IC.close}</button>
                   </div>`;
-              }).join('')}
+                })
+                .join('')}
             </div>
           </div>
-        `).join('') : `
+        `,
+                )
+                .join('')
+            : `
           <div class="core-empty-state">
             <div class="core-empty-ic">${IC.history}</div>
             <h3>${esc(L('لا توجد عمليات بحث محفوظة', 'No search history yet'))}</h3>
             <p>${esc(L('ستظهر عمليات البحث التي تُجريها على Core هنا مرتّبة زمنيًا مع إمكانية استعادتها أو حذفها في أي وقت.', 'Searches you run on Core will appear here organized by day.'))}</p>
           </div>
-        `}
+        `
+        }
       </div>
       ${utilFooterHtml()}
     `;
@@ -1540,7 +1707,9 @@
     host.querySelector('[data-sync-now]').onclick = async () => {
       await H?.sync?.syncNow?.({ force: true });
       renderHistoryView(host);
-      showToast(L('تم تحديث حالة مزامنة السجلّ (دورة 8 ساعات)', 'History sync updated (8h schedule)'));
+      showToast(
+        L('تم تحديث حالة مزامنة السجلّ (دورة 8 ساعات)', 'History sync updated (8h schedule)'),
+      );
     };
     host.querySelector('[data-open-del-sheet]').onclick = () => {
       openDeleteHistoryDialog({ onDeleted: () => renderHistoryView(host) });
@@ -1551,12 +1720,20 @@
       const pos = qInp.selectionStart;
       renderHistoryView(host);
       const nextInp = host.querySelector('#core-hist-q');
-      if (nextInp) { nextInp.focus(); try { nextInp.setSelectionRange(pos, pos); } catch {} }
+      if (nextInp) {
+        nextInp.focus();
+        try {
+          nextInp.setSelectionRange(pos, pos);
+        } catch {}
+      }
     };
-    host.querySelectorAll('[data-hsec]').forEach(b => {
-      b.onclick = () => { historyFilterSec = b.dataset.hsec; renderHistoryView(host); };
+    host.querySelectorAll('[data-hsec]').forEach((b) => {
+      b.onclick = () => {
+        historyFilterSec = b.dataset.hsec;
+        renderHistoryView(host);
+      };
     });
-    host.querySelectorAll('[data-del-id]').forEach(b => {
+    host.querySelectorAll('[data-del-id]').forEach((b) => {
       b.onclick = () => {
         H?.remove?.(b.dataset.delId);
         renderHistoryView(host);
@@ -1575,7 +1752,7 @@
       quran: L('القرآن الكريم', 'Holy Quran'),
       islam: L('إسلاميات', 'Islamic'),
       audio: L('صوتيات', 'Audio'),
-      research: L('بحث علمي', 'Research')
+      research: L('بحث علمي', 'Research'),
     };
     return m[k] || m.web;
   }
@@ -1592,7 +1769,7 @@
       { id: 'video', l: L('الفيديو', 'Videos') },
       { id: 'islam', l: L('القرآن والإسلاميات', 'Quran & Islam') },
       { id: 'audio', l: L('الصوتيات', 'Audio') },
-      { id: 'research', l: L('الأبحاث', 'Research') }
+      { id: 'research', l: L('الأبحاث', 'Research') },
     ];
 
     host.dir = isRtl() ? 'rtl' : 'ltr';
@@ -1609,14 +1786,18 @@
               <small>${esc(L(`${allCount} عنصر محفوظ · أضف أي نتيجة أو صورة أو فيديو أو آية من قائمة (⋮)`, `${allCount} saved items · Save any result, image, video, or verse via (⋮)`))}</small>
             </div>
           </div>
-          ${items.length ? `
+          ${
+            items.length
+              ? `
             <div class="core-activity-actions">
               <button type="button" class="core-tonal-pill danger" data-clear-favs>
                 ${IC.delHist}
                 <span>${esc(L('مسح الكل', 'Clear all'))}</span>
               </button>
             </div>
-          ` : ''}
+          `
+              : ''
+          }
         </div>
 
         <div class="core-search-pillbar">
@@ -1625,15 +1806,18 @@
         </div>
 
         <div class="core-filter-chips">
-          ${tabs.map(t => `<button type="button" class="core-fchip ${favFilterKind === t.id ? 'active' : ''}" data-fkind="${t.id}">${esc(t.l)}</button>`).join('')}
+          ${tabs.map((t) => `<button type="button" class="core-fchip ${favFilterKind === t.id ? 'active' : ''}" data-fkind="${t.id}">${esc(t.l)}</button>`).join('')}
         </div>
 
-        ${items.length ? `
+        ${
+          items.length
+            ? `
           <div class="core-fav-grid">
-            ${items.map(it => {
-              const isExternal = /^https?:\/\//i.test(it.url || '');
-              const openHref = isExternal ? it.url : (it.route || '#/');
-              return `
+            ${items
+              .map((it) => {
+                const isExternal = /^https?:\/\//i.test(it.url || '');
+                const openHref = isExternal ? it.url : it.route || '#/';
+                return `
                 <article class="core-fav-card">
                   ${it.thumb ? `<a class="core-fav-thumb" href="${esc(openHref)}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : `data-route="${esc(openHref)}"`}><img src="${esc(it.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>` : ''}
                   <div class="core-fav-body">
@@ -1652,38 +1836,50 @@
                     </div>
                   </div>
                 </article>`;
-            }).join('')}
+              })
+              .join('')}
           </div>
-        ` : `
+        `
+            : `
           <div class="core-empty-state">
             <div class="core-empty-ic">${IC.savedCol}</div>
             <h3>${esc(L('لا توجد عناصر مفضلة بعد', 'No saved items yet'))}</h3>
             <p>${esc(L('اضغط على زر النقاط الثلاث (⋮) بجانب أي نتيجة بحث أو صورة أو فيديو أو آية ثم اختر «إضافة إلى المفضلة».', 'Tap the 3-dot (⋮) button on any search result, image, video, or verse and choose “Add to Favorites”.'))}</p>
           </div>
-        `}
+        `
+        }
       </div>
       ${utilFooterHtml()}
     `;
 
     syncButtons();
     const clr = host.querySelector('[data-clear-favs]');
-    if (clr) clr.onclick = () => {
-      F?.clear?.();
-      renderFavoritesView(host);
-      showToast(L('تم مسح العناصر المفضلة', 'Cleared favorites'));
-    };
+    if (clr)
+      clr.onclick = () => {
+        F?.clear?.();
+        renderFavoritesView(host);
+        showToast(L('تم مسح العناصر المفضلة', 'Cleared favorites'));
+      };
     const qInp = host.querySelector('#core-fav-q');
     qInp.oninput = () => {
       favSearchQ = qInp.value;
       const pos = qInp.selectionStart;
       renderFavoritesView(host);
       const nextInp = host.querySelector('#core-fav-q');
-      if (nextInp) { nextInp.focus(); try { nextInp.setSelectionRange(pos, pos); } catch {} }
+      if (nextInp) {
+        nextInp.focus();
+        try {
+          nextInp.setSelectionRange(pos, pos);
+        } catch {}
+      }
     };
-    host.querySelectorAll('[data-fkind]').forEach(b => {
-      b.onclick = () => { favFilterKind = b.dataset.fkind; renderFavoritesView(host); };
+    host.querySelectorAll('[data-fkind]').forEach((b) => {
+      b.onclick = () => {
+        favFilterKind = b.dataset.fkind;
+        renderFavoritesView(host);
+      };
     });
-    host.querySelectorAll('[data-rm-fav]').forEach(b => {
+    host.querySelectorAll('[data-rm-fav]').forEach((b) => {
       b.onclick = () => {
         F?.remove?.(b.dataset.rmFav);
         renderFavoritesView(host);
@@ -1694,18 +1890,26 @@
   }
 
   function bindUtilHelp(host) {
-    host.querySelectorAll('[data-util-help]').forEach(b => {
+    host.querySelectorAll('[data-util-help]').forEach((b) => {
       b.onclick = () => openHelpDialog();
     });
   }
 
   function renderActiveUtilityPage(ev) {
     const host = ensureUtilHost();
-    const hash = ev?.detail?.hash || (window.CoreRoute ? window.CoreRoute.hash : (location.hash || '#/'));
+    const hash =
+      ev?.detail?.hash || (window.CoreRoute ? window.CoreRoute.hash : location.hash || '#/');
     const m = hash.match(/^#\/(\w+)(?:\/(\w+))?(?:\?(.*))?$/);
     const id = m?.[1] || 'home';
     const params = new URLSearchParams(m?.[3] || '');
-    const isUtil = ['account', 'settings', 'safesearch', 'preferences', 'history', 'favorites'].includes(id);
+    const isUtil = [
+      'account',
+      'settings',
+      'safesearch',
+      'preferences',
+      'history',
+      'favorites',
+    ].includes(id);
 
     host.hidden = !isUtil;
     document.body.classList.toggle('util-on', isUtil);
@@ -1744,36 +1948,80 @@
     const route = window.CoreRoute ? window.CoreRoute.hash : location.hash;
     if (card.matches('.im-entry')) {
       const img = card.querySelector('img');
-      const cap = card.querySelector('figcaption span, .im-item-meta b')?.textContent?.trim() || img?.alt || L('صورة محفوظة', 'Saved image');
-      const sub = card.querySelector('figcaption small, .im-item-meta small')?.textContent?.trim() || 'Core Image';
+      const cap =
+        card.querySelector('figcaption span, .im-item-meta b')?.textContent?.trim() ||
+        img?.alt ||
+        L('صورة محفوظة', 'Saved image');
+      const sub =
+        card.querySelector('figcaption small, .im-item-meta small')?.textContent?.trim() ||
+        'Core Image';
       const thumb = img?.currentSrc || img?.src || '';
-      return { kind: 'image', key: 'img:' + (thumb || cap), title: cap, subtitle: sub, thumb, url: thumb.startsWith('http') ? thumb : '', route };
+      return {
+        kind: 'image',
+        key: 'img:' + (thumb || cap),
+        title: cap,
+        subtitle: sub,
+        thumb,
+        url: thumb.startsWith('http') ? thumb : '',
+        route,
+      };
     }
     if (card.matches('.vd-card')) {
       const img = card.querySelector('img');
-      const title = card.querySelector('h3, .vd-title')?.textContent?.trim() || L('فيديو محفوظ', 'Saved video');
-      const sub = card.querySelector('.vd-chan, .vd-meta, small')?.textContent?.trim() || 'Core Video';
+      const title =
+        card.querySelector('h3, .vd-title')?.textContent?.trim() || L('فيديو محفوظ', 'Saved video');
+      const sub =
+        card.querySelector('.vd-chan, .vd-meta, small')?.textContent?.trim() || 'Core Video';
       const link = card.querySelector('a[href^="http"]')?.href || '';
       const thumb = img?.currentSrc || img?.src || '';
-      return { kind: 'video', key: 'vid:' + (link || thumb || title), title, subtitle: sub, thumb, url: link, route };
+      return {
+        kind: 'video',
+        key: 'vid:' + (link || thumb || title),
+        title,
+        subtitle: sub,
+        thumb,
+        url: link,
+        route,
+      };
     }
     if (card.matches('.au-card')) {
-      const title = card.querySelector('h3, h4, strong, .au-title')?.textContent?.trim() || L('مقطع صوتي', 'Saved audio');
+      const title =
+        card.querySelector('h3, h4, strong, .au-title')?.textContent?.trim() ||
+        L('مقطع صوتي', 'Saved audio');
       const sub = card.querySelector('small, .au-sub, p')?.textContent?.trim() || 'Core Audio';
       return { kind: 'audio', key: 'aud:' + title + ':' + sub, title, subtitle: sub, route };
     }
     if (card.matches('.is-ayahcard, .is-surahcard, .is-ayahrow, .is-hadith, .is-row')) {
       const isQuran = card.matches('.is-ayahcard, .is-surahcard, .is-ayahrow');
-      const title = card.querySelector('h3, h4, b, strong, .is-ref')?.textContent?.trim() || (isQuran ? L('آية كريمة', 'Quranic verse') : L('مرجع إسلامي', 'Islamic reference'));
-      const snip = card.querySelector('.is-arabic, p, blockquote')?.textContent?.trim()?.slice(0, 420) || '';
-      return { kind: isQuran ? 'quran' : 'islam', key: (isQuran ? 'quran:' : 'islam:') + title + ':' + snip.slice(0, 60), title, subtitle: isQuran ? L('القرآن الكريم · Core', 'Holy Quran · Core') : 'Core Islamic Search', snippet: snip, route };
+      const title =
+        card.querySelector('h3, h4, b, strong, .is-ref')?.textContent?.trim() ||
+        (isQuran ? L('آية كريمة', 'Quranic verse') : L('مرجع إسلامي', 'Islamic reference'));
+      const snip =
+        card.querySelector('.is-arabic, p, blockquote')?.textContent?.trim()?.slice(0, 420) || '';
+      return {
+        kind: isQuran ? 'quran' : 'islam',
+        key: (isQuran ? 'quran:' : 'islam:') + title + ':' + snip.slice(0, 60),
+        title,
+        subtitle: isQuran ? L('القرآن الكريم · Core', 'Holy Quran · Core') : 'Core Islamic Search',
+        snippet: snip,
+        route,
+      };
     }
     if (card.matches('.rs-card')) {
       const a = card.querySelector('a[href^="http"]');
-      const title = card.querySelector('h3')?.textContent?.trim() || L('ورقة علمية', 'Research paper');
+      const title =
+        card.querySelector('h3')?.textContent?.trim() || L('ورقة علمية', 'Research paper');
       const sub = card.querySelector('.rs-meta')?.textContent?.trim() || 'Core Research';
       const snip = card.querySelector('.rs-abs, p')?.textContent?.trim()?.slice(0, 340) || '';
-      return { kind: 'research', key: 'res:' + (a?.href || title), title, subtitle: sub, snippet: snip, url: a?.href || '', route };
+      return {
+        kind: 'research',
+        key: 'res:' + (a?.href || title),
+        title,
+        subtitle: sub,
+        snippet: snip,
+        url: a?.href || '',
+        route,
+      };
     }
     return null;
   }
@@ -1795,12 +2043,16 @@
         ${saved ? IC.bookmarkFill : IC.bookmark}
         <span>${esc(saved ? L('إزالة من المفضلة', 'Remove from Favorites') : L('إضافة إلى المفضلة', 'Add to Favorites'))}</span>
       </button>
-      ${item.url ? `
+      ${
+        item.url
+          ? `
         <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
           ${IC.ext}
           <span>${esc(L('فتح المصدر في تبويب جديد', 'Open source in new tab'))}</span>
         </a>
-      ` : ''}
+      `
+          : ''
+      }
       <button type="button" data-act-view-favs>
         ${IC.savedCol}
         <span>${esc(L('عرض العناصر المفضلة', 'View Saved & Favorites'))}</span>
@@ -1810,35 +2062,45 @@
     popMenuEl.hidden = false;
     const rect = btn.getBoundingClientRect();
     const mw = 236;
-    let left = isRtl() ? rect.left : (rect.right - mw);
+    let left = isRtl() ? rect.left : rect.right - mw;
     left = Math.max(10, Math.min(window.innerWidth - mw - 10, left));
     let top = rect.bottom + 6;
     if (top + 145 > window.innerHeight) top = Math.max(10, rect.top - 135);
     popMenuEl.style.left = left + 'px';
     popMenuEl.style.top = top + 'px';
 
-    popMenuEl.querySelector('[data-act-fav]').onclick = e => {
+    popMenuEl.querySelector('[data-act-fav]').onclick = (e) => {
       e.stopPropagation();
       const res = window.CoreFavorites.toggle(item);
       btn.classList.toggle('is-saved', res.added);
       closeResultPopMenu();
       showToast(
-        res.added ? L('تمت الإضافة إلى العناصر المفضلة', 'Added to Favorites') : L('تمت الإزالة من العناصر المفضلة', 'Removed from Favorites'),
-        res.added ? { actionLabel: L('عرض', 'View'), onAction: () => { if (window.CoreRoute) window.CoreRoute.hash = '#/favorites'; } } : {}
+        res.added
+          ? L('تمت الإضافة إلى العناصر المفضلة', 'Added to Favorites')
+          : L('تمت الإزالة من العناصر المفضلة', 'Removed from Favorites'),
+        res.added
+          ? {
+              actionLabel: L('عرض', 'View'),
+              onAction: () => {
+                if (window.CoreRoute) window.CoreRoute.hash = '#/favorites';
+              },
+            }
+          : {},
       );
     };
-    popMenuEl.querySelector('[data-act-view-favs]').onclick = e => {
+    popMenuEl.querySelector('[data-act-view-favs]').onclick = (e) => {
       e.stopPropagation();
       closeResultPopMenu();
       if (window.CoreRoute) window.CoreRoute.hash = '#/favorites';
     };
   }
 
-  const CARD_SELECTOR = '#im11 .im-entry, #im-peek .im-entry, #vd11 .vd-card, #vd-peek .vd-card, #au11 .au-card, #is11 .is-ayahcard, #is11 .is-surahcard, #is11 .is-hadith, #v-research .rs-card';
+  const CARD_SELECTOR =
+    '#im11 .im-entry, #im-peek .im-entry, #vd11 .vd-card, #vd-peek .vd-card, #au11 .au-card, #is11 .is-ayahcard, #is11 .is-surahcard, #is11 .is-hadith, #v-research .rs-card';
 
   function decorateCardsWithDots(root = document) {
     ensureSubpageAuthSlots();
-    root.querySelectorAll?.(CARD_SELECTOR).forEach(card => {
+    root.querySelectorAll?.(CARD_SELECTOR).forEach((card) => {
       if (card.querySelector(':scope > .core-fav-dots')) return;
       card.classList.add('core-has-dots');
       const b = document.createElement('button');
@@ -1849,7 +2111,7 @@
       b.innerHTML = IC.dots;
       const data = extractCardFavoriteData(card);
       if (data && window.CoreFavorites?.has?.(data.key)) b.classList.add('is-saved');
-      b.addEventListener('click', e => {
+      b.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         openCardPopMenu(b, card);
@@ -1868,12 +2130,16 @@
     });
   });
 
-  document.addEventListener('pointerdown', e => {
-    if (popMenuEl && !popMenuEl.hidden && !e.target.closest('#core-universal-favmenu, .core-fav-dots')) {
+  document.addEventListener('pointerdown', (e) => {
+    if (
+      popMenuEl &&
+      !popMenuEl.hidden &&
+      !e.target.closest('#core-universal-favmenu, .core-fav-dots')
+    ) {
       closeResultPopMenu();
     }
   });
-  document.addEventListener('keydown', e => {
+  document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeResultPopMenu();
       if (accountSheetEl && !accountSheetEl.hidden) closeAccountSheet();
@@ -1888,7 +2154,7 @@
     if (legacyToken && !existing.length && canVerifyRemoteEngine()) {
       try {
         const res = await fetch(getEngineBase() + '/v1/me', {
-          headers: { 'Authorization': 'Bearer ' + legacyToken }
+          headers: { Authorization: 'Bearer ' + legacyToken },
         });
         const data = await res.json().catch(() => null);
         if (res.ok && data && data.user) {
@@ -1923,77 +2189,16 @@
     closeAccountSheet,
     openDeleteHistoryDialog,
     openHelpDialog,
-    syncButtons
+    syncButtons,
   });
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { void boot(); });
+    document.addEventListener('DOMContentLoaded', () => {
+      void boot();
+    });
   } else {
     void boot();
   }
-})();
-
-/* Account tile in the apps grid.
-   Built with the same markup the grid itself renders (.app > .tile + label),
-   so the design stays exactly as it is. It shows the account picture, or the
-   account letter when there is no picture, and opens the Core Account page. */
-(function () {
-  'use strict';
-  var ACCOUNT_PAGE = 'https://account.core.kz.ci/#/account';
-  var USER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
-
-  function activeAccount() {
-    try {
-      var list = JSON.parse(localStorage.getItem('core.accounts.v1') || '[]');
-      var id = localStorage.getItem('core.activeAccountId');
-      if (!Array.isArray(list) || !list.length) return null;
-      for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return list[i];
-      return list[0];
-    } catch (e) { return null; }
-  }
-
-  function isArabic() {
-    return String(document.documentElement.lang || 'en').toLowerCase().indexOf('ar') === 0;
-  }
-
-  function icon(acct) {
-    if (acct && acct.avatar) {
-      return '<img class="core-acct-tile-img" src="' + acct.avatar + '" alt="" referrerpolicy="no-referrer">';
-    }
-    if (acct) {
-      var letter = String(acct.name || acct.username || '?').trim().charAt(0).toUpperCase();
-      return '<span class="core-acct-tile-letter" style="--av-bg:' + (acct.color || '#1776fa') + '">' + letter + '</span>';
-    }
-    return USER_SVG;
-  }
-
-  function paint() {
-    var grid = document.getElementById('lgrid');
-    if (!grid) return;
-    var tile = grid.querySelector('[data-core-account-tile]');
-    if (!tile) {
-      tile = document.createElement('a');
-      tile.className = 'app';
-      tile.setAttribute('data-core-account-tile', '1');
-      tile.href = ACCOUNT_PAGE;
-      grid.insertBefore(tile, grid.firstChild);
-    }
-    var html = '<span class="tile">' + icon(activeAccount()) + '</span><span>' + (isArabic() ? 'الحساب' : 'Account') + '</span>';
-    if (tile.innerHTML !== html) tile.innerHTML = html;
-  }
-
-  function watch() {
-    paint();
-    var grid = document.getElementById('lgrid');
-    if (grid && !grid.dataset.coreAcctWatch) {
-      grid.dataset.coreAcctWatch = '1';
-      new MutationObserver(paint).observe(grid, { childList: true });
-    }
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
-  else watch();
-  new MutationObserver(watch).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();
 
 /* Remember when safe search was last changed here, so the next sync knows
@@ -2001,7 +2206,11 @@
 (function () {
   'use strict';
   window.addEventListener('core-safesearch-change', function () {
-    try { localStorage.setItem('core:safesearch:at', String(Math.floor(Date.now() / 1000))); } catch (e) { /* private mode */ }
+    try {
+      localStorage.setItem('core:safesearch:at', String(Math.floor(Date.now() / 1000)));
+    } catch (e) {
+      /* private mode */
+    }
   });
 })();
 
@@ -2010,7 +2219,11 @@
 (function () {
   'use strict';
   function stamp() {
-    try { localStorage.setItem('core:settings:at', String(Math.floor(Date.now() / 1000))); } catch (e) { /* private mode */ }
+    try {
+      localStorage.setItem('core:settings:at', String(Math.floor(Date.now() / 1000)));
+    } catch (e) {
+      /* private mode */
+    }
   }
   window.addEventListener('core-safesearch-change', stamp);
   var lang = window.CoreLang;
@@ -2019,7 +2232,11 @@
       get: lang.get,
       list: lang.list,
       isRtl: lang.isRtl,
-      set: function (code) { var ok = lang.set(code); if (ok) stamp(); return ok; }
+      set: function (code) {
+        var ok = lang.set(code);
+        if (ok) stamp();
+        return ok;
+      },
     };
   }
 })();
@@ -2033,17 +2250,27 @@
     localStorage.setItem('core:visited', '1');
     if (localStorage.getItem('core.token')) return;
     var last = Number(localStorage.getItem('core:silent:at') || 0);
-    if (Date.now() - last < 2 * 3600 * 1000) return;   // at most once every two hours
+    if (Date.now() - last < 2 * 3600 * 1000) return; // at most once every two hours
     localStorage.setItem('core:silent:at', String(Date.now()));
     var engine = window.CORE_ENGINE;
-    engine = (typeof engine === 'string' ? engine : (engine && engine.base)) || 'https://core-engine.yhy878201.workers.dev';
+    engine =
+      (typeof engine === 'string' ? engine : engine && engine.base) ||
+      'https://core-engine.yhy878201.workers.dev';
     fetch(String(engine).replace(/\/+$/, '') + '/v1/auth/core-account/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ next: location.pathname + location.search, prompt: 'none' })
+      body: JSON.stringify({ next: location.pathname + location.search, prompt: 'none' }),
     })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d && d.url) location.href = d.url; })
-      .catch(function () { /* stay signed out */ });
-  } catch (e) { /* private mode */ }
+      .then(function (r) {
+        return r.ok ? r.json() : null;
+      })
+      .then(function (d) {
+        if (d && d.url) location.href = d.url;
+      })
+      .catch(function () {
+        /* stay signed out */
+      });
+  } catch (e) {
+    /* private mode */
+  }
 })();

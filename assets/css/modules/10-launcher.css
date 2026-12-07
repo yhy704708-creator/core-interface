@@ -1,0 +1,64 @@
+/* --- modules/10-launcher.css --- */
+/* launcher */
+#launcher{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;padding:clamp(96px,14vh,150px) 20px 40px;overflow:auto;color:#fff;
+  background:radial-gradient(60% 50% at 18% 12%,rgba(60,110,255,.6),transparent 65%),radial-gradient(55% 50% at 88% 82%,rgba(170,70,240,.55),transparent 65%),radial-gradient(40% 40% at 72% 18%,rgba(0,200,200,.25),transparent 70%),rgba(6,9,30,.78);
+  -webkit-backdrop-filter:blur(34px) saturate(1.4);backdrop-filter:blur(34px) saturate(1.4);
+  opacity:0;visibility:hidden;transform:scale(1.03);transition:opacity .35s,transform .35s,visibility .35s}
+.lo #launcher{opacity:1;visibility:visible;transform:none}
+.lsearch{width:min(92vw,640px);height:60px;border-radius:999px;display:flex;align-items:center;gap:12px;padding:0 8px 0 20px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);box-shadow:0 14px 40px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3)}
+.lsearch input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;font:inherit;font-size:18px;color:#fff}
+.lsearch input::placeholder{color:rgba(255,255,255,.7)}
+.lsearch .go{width:44px;height:44px}
+.lgrid{margin-top:clamp(40px,7vh,72px);width:min(92vw,520px);display:grid;grid-template-columns:repeat(4,1fr);gap:28px 8px}
+.lgrid .app{color:#fff;font-size:14px}
+.lgrid .tile{width:clamp(62px,16vw,88px);border-radius:26%;box-shadow:0 14px 30px rgba(0,0,0,.3),inset 0 1px 0 #fff}
+.lfoot{margin-top:auto;padding-top:48px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.lfoot a{height:42px;padding:0 20px;border-radius:999px;display:flex;align-items:center;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);font-size:15px}
+
+dialog{margin:auto;border:1px solid var(--edge);border-radius:28px;padding:24px;width:min(94vw,640px);max-height:88vh;overflow:auto;color:var(--ink);background:var(--bg);box-shadow:0 30px 80px rgba(20,30,90,.35)}
+dialog::backdrop{background:rgba(15,20,50,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog h2{font-size:22px;font-weight:600;margin-bottom:4px}
+dialog h3{font-size:14px;font-weight:500;color:var(--mute);margin:18px 0 10px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.thumbs button{aspect-ratio:3/2;border-radius:16px;border:2px solid transparent;background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px var(--line)}
+.thumbs button.sel{border-color:var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{height:46px;padding:0 20px;border-radius:999px;font-weight:500;font-size:15px;background:var(--glass);border:1px solid var(--line)}
+.btn.pri{background:var(--blue);color:#fff;border-color:transparent}
+
+@media (max-width:720px){
+  header{padding:18px 16px 0;gap:10px}
+  .gridbtn{width:40px;height:40px}.gridbtn svg{width:22px;height:22px}
+  nav,.vr.hd2{display:none}
+  .end{display:contents}
+  .lang{height:42px;padding:0 12px 0 14px;gap:8px;font-size:15px}
+  .lang svg:first-child{width:22px;height:22px}
+  .lmenu{right:auto;left:0}
+  .signin{margin-inline-start:auto;height:42px;padding:0 16px;gap:8px;font-size:15px}
+  .signin svg{width:20px;height:20px}
+  .hero{min-height:0;justify-content:flex-start;padding:clamp(30px,6vh,64px) 0 0}
+  .logo{width:min(60vw,300px);margin-bottom:26px}
+  .search{height:54px;gap:10px;padding-inline:18px 7px}
+  .search>svg{width:22px}
+  .search .scan{display:none}
+  .vr.m{display:block}
+  .search .ibtn,.go{width:40px;height:40px}
+  .search>.vr{height:26px}
+  .dock{margin-top:20px;padding:16px 2px 12px;border-radius:32px}
+  .tile{width:54px}
+  .app{font-size:12px}
+  .welcome{padding:22px 22px 24px}
+  .welcome h2{font-size:24px}
+  .tools{bottom:max(16px,env(safe-area-inset-bottom))}
+  .tools .ibtn{width:46px;height:46px}
+  .lgrid{gap:24px 4px}
+  .sm .logo{width:110px;margin-bottom:12px}
+  .panel{grid-template-columns:1fr;margin-top:12px}
+  .pside{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--line);padding-top:10px}
+  .ai{width:40px;height:40px}
+  .tools.inhead{margin-inline-start:auto}
+  .tools.inhead .ibtn{width:40px;height:40px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+

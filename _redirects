@@ -1,19 +1,24 @@
-# Core — Cloudflare Pages redirects (legacy addresses and clean route aliases)
+# Core — Cloudflare Pages redirects (clean route aliases only — legacy removed pages return 404)
 
 /app                /apps/                301
 /app/               /apps/                301
-/about-core         /about/               301
 /about              /about/               301
 /updates            /updates/             301
+/developers         /developers/          301
 /privacy-policy     /privacy/             301
 /privacy            /privacy/             301
+/choices            /choices/             301
+/contact            /contact/             301
 /terms              /terms/               301
-/terms-contact      /terms/               301
+/ads                /ads/                 301
+/brand              /brand/               301
 /visual             /search/?tab=visual   301
 /visual/            /search/?tab=visual   301
 /search/visual      /search/?tab=visual   301
 /learn              /learn/               301
 /research           /research/            301
+/research/paper     /research/            200
+/research/paper/    /research/            200
 /account            /account/             301
 /settings           /settings/            301
 /safesearch         /safesearch/          301

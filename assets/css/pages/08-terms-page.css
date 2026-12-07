@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Core — بنود الاستخدام (Terms of use).  Reuses the cp/pv/ct design system;
+   the rules below add only what the 36-section document needs.
+   ========================================================================== */
+body.terms-on,body.ads-on{background:#f5f7fb;color:#172033}
+body.terms-on>#wp,body.terms-on>header,body.ads-on>#wp,body.ads-on>header{display:none!important}
+body.terms-on>.core-site-footer,body.ads-on>.core-site-footer{width:min(92%,1180px);margin-top:0;padding-bottom:36px;color:#667085}
+body.terms-on .csf-brand,body.terms-on .csf-rule,body.terms-on .csf-lower,body.ads-on .csf-brand,body.ads-on .csf-rule,body.ads-on .csf-lower{border-color:#e3e8f0}
+body.terms-on .csf-heading,body.terms-on .csf-links a:hover,body.terms-on .csf-lower a:hover,body.ads-on .csf-heading,body.ads-on .csf-links a:hover,body.ads-on .csf-lower a:hover{color:#172033}
+
+/* parts: six sections each, labelled by range only */
+.tm-part{margin-bottom:clamp(40px,5vw,72px)}
+.tm-part-label{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-size:13px;font-weight:700;color:#1769e0}
+.tm-part-label span{flex:none;font:700 11px/1 Georgia,serif;letter-spacing:.1em;direction:ltr;padding:7px 10px;border-radius:9px;background:#eaf2ff}
+.tm-part-label:after{content:"";flex:1;height:1px;background:linear-gradient(to left,#cfe0f8,transparent)}
+.tm [id^="tm-s"]{scroll-margin-top:100px}
+.tm .pv-toc-ch>a span{min-width:46px}
+/* contents: number and title on one row, like the flat list on the other pages */
+.tm .pv-toc-list a{display:flex;align-items:baseline;gap:10px}
+.tm .pv-toc-list a span{flex:none;min-width:20px;font-size:10px;font-weight:700;color:#8fa0b8;direction:ltr}
+.tm .pv-toc-list a.active span{color:#1769e0}
+
+/* numbered list inside a section (الاستخدامات المحظورة) */
+.pv-sec .tm-ol{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px;counter-reset:tm-ol}
+.pv-sec .tm-ol li{counter-increment:tm-ol;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border:1px solid #e3eaf4;border-radius:14px;background:#fbfcfe;font-size:15px;line-height:1.9;color:#3e4d64}
+.pv-sec .tm-ol li:before{content:counter(tm-ol,decimal-leading-zero);display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#eaf2ff;color:#1769e0;font:700 12px/1 Georgia,serif;direction:ltr}
+
+/* definition cards (التعريف بـ Core، العلاقة بين بنود الاستخدام والوثائق الأخرى) */
+.tm .pv-defs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tm .pv-def b{font-size:15px}
+.tm .pv-def b .pc-inline-link{border-bottom-color:#b9d2f6}
+
+/* the three official channels at the end of section 36 */
+.tm .ct-mail-grid{margin-top:20px}
+.tm .pv-sec .ct-mail-card h4{font-size:17px}
+.tm .pv-sec .ct-mail-card p{margin-bottom:12px}
+.tm-related .pv-num{font-size:17px}
+.tm-related .pc-links{margin-top:4px}
+
+@media(max-width:980px){
+ .tm [id^="tm-s"]{scroll-margin-top:86px}
+}
+@media(max-width:760px){
+ .tm-part{margin-bottom:44px}
+ .tm .pv-defs{grid-template-columns:1fr}
+ .pv-sec .tm-ol li{grid-template-columns:30px minmax(0,1fr);gap:10px;padding:11px 12px;font-size:14.5px}
+ .pv-sec .tm-ol li:before{width:30px;height:30px}
+ .tm-part-label{font-size:12.5px}
+}
+/* phones: the page title and the current-section line need the room more than the header button */
+@media(max-width:480px){
+ .terms-on .ch-nav .ch-cta,.ads-on .ch-nav .ch-cta{display:none}
+}

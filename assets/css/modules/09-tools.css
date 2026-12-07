@@ -1,0 +1,9 @@
+/* --- modules/09-tools.css --- */
+@media (max-width:720px){
+  .page .cards{grid-template-columns:1fr}
+}
+
+.tools{position:fixed;right:clamp(16px,2.4vw,44px);bottom:clamp(16px,2.4vw,44px);border-radius:999px;display:flex;align-items:center;padding:6px;z-index:10}
+.tools .ibtn{width:52px;height:52px}
+.tools .ibtn svg{width:46%}
+.tools .vr{height:26px}
