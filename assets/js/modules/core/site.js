@@ -509,6 +509,22 @@ const CORE_PAGES = {
       ar: 'الوصول إلى الصفحات والصور والفيديوهات والآيات والأبحاث المحفوظة في العناصر المفضلة.',
     },
   },
+  developers: {
+    path: '/developers/',
+    titles: { en: 'Developers — Core', ar: 'المطورون — Core' },
+    descriptions: {
+      en: 'Build with Core: the DevCore portal, Core Editor plans, integration direction and the developer roadmap.',
+      ar: 'ابنِ مع Core: بوابة DevCore وخطط Core Editor واتجاه التكامل وخارطة طريق المطورين.',
+    },
+  },
+  libraries: {
+    path: '/libraries/',
+    titles: { en: 'Library integration — Core', ar: 'دمج المكتبات — Core' },
+    descriptions: {
+      en: 'Add the Core apps launcher to any site with one line: the library, the install steps and how the back button behaves.',
+      ar: 'أضف مكتبة تطبيقات Core لأي موقع بسطر واحد: اللانشر وخطوات التركيب وسلوك زر الرجوع والتحديث التلقائي.',
+    },
+  },
 };
 
 /* Core — page metadata helper used by the client after navigation. */
@@ -534,6 +550,7 @@ const CorePage = (() => {
     'history',
     'favorites',
     'developers',
+    'libraries',
     'notfound',
   ];
   function locale() {

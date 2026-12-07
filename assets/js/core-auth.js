@@ -692,7 +692,7 @@
                 <img class="core-c-mark lg" src="${esc(getCLogoSrc())}" alt="Core" width="44" height="44">
                 <div>
                   <strong>${esc(L('سجّل الدخول إلى حسابك على Core', 'Sign in to your Core Account'))}</strong>
-                  <small>${esc(L('للتبديل بين حساباتك وحفظ سجلّ البحث والعناصر المفضلة عبر Core.', 'Switch between accounts and keep your search history & favorites synced across Core.'))}</small>
+                  <small>${esc(L('للتبديل بين حساباتك ومزامنة سجلّ البحث وتفضيلاتك عبر Core.', 'Switch between accounts and sync your search history & preferences across Core.'))}</small>
                 </div>
               </div>
               <button type="button" class="core-signin-cta" data-signin-primary>
@@ -708,42 +708,43 @@
               <span class="core-row-lbl">${esc(L('سجلّ البحث', 'Search history'))}</span>
               <span class="core-row-val">${esc(histSaving ? L('يتم حفظ السجلّ', 'Saving') : L('متوقّف', 'Paused'))}</span>
             </button>
-            <button type="button" class="core-m3-row" data-open-delete-history>
-              <span class="core-row-ic">${IC.delTime}</span>
-              <span class="core-row-lbl">${esc(L('حذف سجلّ البحث', 'Delete search history'))}</span>
+          </div>
+
+          <div class="core-m3-group">
+            <button type="button" class="core-m3-row" data-nav="#/apps">
+              <span class="core-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></span>
+              <span class="core-row-lbl">${esc(L('التطبيقات', 'Apps'))}</span>
+              <span class="core-row-val chev">${IC.chevEnd}</span>
+            </button>
+            <button type="button" class="core-m3-row" data-nav="#/about">
+              <span class="core-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5M12 8h.01"/></svg></span>
+              <span class="core-row-lbl">${esc(L('عن Core', 'About Core'))}</span>
               <span class="core-row-val chev">${IC.chevEnd}</span>
             </button>
           </div>
 
           <div class="core-m3-group">
-            <button type="button" class="core-m3-row" data-nav="#/favorites">
-              <span class="core-row-ic">${IC.savedCol}</span>
-              <span class="core-row-lbl">${esc(L('العناصر المفضلة', 'Saved & Favorites'))}</span>
-              <span class="core-row-val">${favCount ? `<b class="core-count-pill">${favCount}</b>` : `<i class="chev">${IC.chevEnd}</i>`}</span>
+            <button type="button" class="core-m3-row" data-nav="#/updates">
+              <span class="core-row-ic">${IC.sync}</span>
+              <span class="core-row-lbl">${esc(L('التحديثات', 'Updates'))}</span>
+              <span class="core-row-val chev">${IC.chevEnd}</span>
             </button>
-          </div>
-
-          <div class="core-m3-group">
-            <button type="button" class="core-m3-row" data-nav="#/settings?sub=personalize">
-              <span class="core-row-ic">${IC.sparkleBadge}</span>
-              <span class="core-row-lbl">${esc(L('تخصيص البحث', 'Search personalization'))}</span>
+            <button type="button" class="core-m3-row" data-nav="#/developers">
+              <span class="core-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.4"/><path d="m8.5 10 2.8 2.2L8.5 14.4M13 14.5h3"/></svg></span>
+              <span class="core-row-lbl">${esc(L('المطورون', 'Developers'))}</span>
+              <span class="core-row-val chev">${IC.chevEnd}</span>
             </button>
-            <button type="button" class="core-m3-row" data-nav="#/safesearch">
-              <span class="core-row-ic">${IC.shield}</span>
-              <span class="core-row-lbl">${esc(L('البحث الآمن', 'SafeSearch'))}</span>
-              <span class="core-row-val">${esc(safeModeLabel(safeMode))}</span>
-            </button>
-            <button type="button" class="core-m3-row" data-nav="#/preferences">
-              <span class="core-row-ic">${IC.globe}</span>
-              <span class="core-row-lbl">${esc(L('اللغة', 'Language'))}</span>
-              <span class="core-row-val">${esc(curLangName())}</span>
+            <button type="button" class="core-m3-row" data-nav="#/libraries">
+              <span class="core-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5l-3 14"/></svg></span>
+              <span class="core-row-lbl">${esc(L('دمج المكتبات', 'Library integration'))}</span>
+              <span class="core-row-val chev">${IC.chevEnd}</span>
             </button>
           </div>
 
           <div class="core-m3-split">
-            <button type="button" class="core-m3-pill" data-nav="#/settings">
-              <span class="core-row-ic">${IC.settings}</span>
-              <span>${esc(L('إعدادات إضافية', 'More settings'))}</span>
+            <button type="button" class="core-m3-pill" data-nav="#/preferences">
+              <span class="core-row-ic">${IC.globe}</span>
+              <span>${esc(L('اللغة', 'Language'))}</span>
             </button>
             <button type="button" class="core-m3-pill" data-open-help>
               <span class="core-row-ic">${IC.help}</span>
@@ -920,11 +921,11 @@
         <div class="core-help-list">
           <a class="core-help-item" href="/learn/" data-hnav="#/learn">
             <strong>${esc(L('كيف يعمل Core وتطبيقاته', 'How Core & its apps work'))}</strong>
-            <small>${esc(L('تعرّف على البحث الموحّد وCore AI والبحث الآمن والمفضلة.', 'Explore unified search, Core AI, SafeSearch, and Favorites.'))}</small>
+            <small>${esc(L('تعرّف على منظومة Core وتطبيقاتها وخدماتها المتكاملة.', 'Explore the Core ecosystem, apps, and services.'))}</small>
           </a>
-          <a class="core-help-item" href="/safesearch/" data-hnav="#/safesearch">
-            <strong>${esc(L('إدارة ميزة البحث الآمن', 'Manage SafeSearch'))}</strong>
-            <small>${esc(L('التحكم في فلترة أو تمويه المحتوى الحساس في النتائج.', 'Control filtering or blurring of explicit results.'))}</small>
+          <a class="core-help-item" href="/apps/" data-hnav="#/apps">
+            <strong>${esc(L('استكشاف تطبيقات Core', 'Explore Core Apps'))}</strong>
+            <small>${esc(L('كل تطبيقات Core وروابط الوصول المباشر إليها في مكان واحد.', 'Every Core app and direct access link in one place.'))}</small>
           </a>
           <a class="core-help-item" href="/privacy/" data-hnav="#/privacy">
             <strong>${esc(L('الخصوصية وحماية البيانات', 'Privacy & Data Protection'))}</strong>
@@ -1668,10 +1669,16 @@
               ${g.items
                 .map((it) => {
                   const sec = it.section || 'all';
-                  const href = `#/search?q=${encodeURIComponent(it.q)}${sec !== 'all' ? '&tab=' + encodeURIComponent(sec) : ''}`;
+                  const searchBase = String(
+                    window.CORE_SEARCH_ORIGIN || 'https://search.core.kz.ci',
+                  ).replace(/\/+$/, '');
+                  const href =
+                    sec === 'ai'
+                      ? `${searchBase}/ai/?q=${encodeURIComponent(it.q)}`
+                      : `${searchBase}/search/?q=${encodeURIComponent(it.q)}${sec !== 'all' ? '&tab=' + encodeURIComponent(sec) : ''}`;
                   return `
                   <div class="core-hist-item">
-                    <a class="core-hist-link" href="${esc(href)}" data-route="${esc(href)}">
+                    <a class="core-hist-link" href="${esc(href)}">
                       <span class="core-hist-ic">${IC.search}</span>
                       <div class="core-hist-txt">
                         <strong>${esc(it.q)}</strong>

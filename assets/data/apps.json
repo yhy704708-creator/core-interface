@@ -14,7 +14,7 @@
    "id": "search",
    "name": "Search Core",
    "i18n": "searchCoreApp",
-   "url": "",
+   "url": "https://search.core.kz.ci/",
    "img": "/assets/img/img-b35110f43d5e.png",
    "svg": null,
    "cls": "is-white"
@@ -23,7 +23,7 @@
    "id": "islam",
    "name": "Islamic Search",
    "i18n": "islamic",
-   "url": "https://core.kz.ci/search/?tab=islam",
+   "url": "https://search.core.kz.ci/search/?tab=islam",
    "img": null,
    "svg": "<svg class=\"core-glyph\" viewBox=\"0 0 96 96\" fill=\"none\" aria-hidden=\"true\"><defs><linearGradient id=\"isl-d-__U__\" x1=\"26\" y1=\"26\" x2=\"64\" y2=\"58\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#7db8ff\"/><stop offset=\".5\" stop-color=\"#1a79f8\"/><stop offset=\"1\" stop-color=\"#0b55c9\"/></linearGradient><linearGradient id=\"isl-b-__U__\" x1=\"18\" y1=\"54\" x2=\"74\" y2=\"84\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#3d93ff\"/><stop offset=\"1\" stop-color=\"#0a4fc0\"/></linearGradient><linearGradient id=\"isl-m-__U__\" x1=\"78\" y1=\"22\" x2=\"86\" y2=\"84\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#5fe0d8\"/><stop offset=\"1\" stop-color=\"#0a8a84\"/></linearGradient><linearGradient id=\"isl-o-__U__\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffd84d\"/><stop offset=\"1\" stop-color=\"#f26d14\"/></linearGradient><linearGradient id=\"isl-c-__U__\" x1=\"13\" y1=\"11\" x2=\"31\" y2=\"30\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#ffe066\"/><stop offset=\"1\" stop-color=\"#f26d14\"/></linearGradient><filter id=\"isl-s-__U__\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2.2\"/><feOffset dy=\"2.2\" result=\"o\"/><feColorMatrix in=\"o\" type=\"matrix\" values=\"0 0 0 0 .04  0 0 0 0 .18  0 0 0 0 .5  0 0 0 .30 0\"/><feMerge><feMergeNode/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs><g filter=\"url(#isl-s-__U__)\"><path d=\"M12 84H87\" stroke=\"url(#isl-m-__U__)\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M31.4 23.42A10 10 0 1 1 22 10A8.2 8.2 0 0 0 31.4 23.42Z\" fill=\"url(#isl-c-__U__)\"/><rect x=\"78\" y=\"36\" width=\"8\" height=\"46\" rx=\"2\" fill=\"url(#isl-m-__U__)\"/><path d=\"M76.5 36c0-6.2 2.4-10.4 5.5-12.6c3.1 2.2 5.5 6.4 5.5 12.6Z\" fill=\"url(#isl-o-__U__)\"/><circle cx=\"82\" cy=\"21\" r=\"2\" fill=\"#fdc403\"/><rect x=\"75.5\" y=\"44\" width=\"13\" height=\"4.5\" rx=\"2.25\" fill=\"#5fe0d8\"/><path d=\"M23 56C23 39 33 28 46 28C59 28 69 39 69 56Z\" fill=\"url(#isl-d-__U__)\"/><rect x=\"17\" y=\"54\" width=\"58\" height=\"28\" rx=\"5\" fill=\"url(#isl-b-__U__)\"/><path d=\"M39.5 82V68.5a6.5 6.5 0 0 1 13 0V82Z\" fill=\"url(#isl-o-__U__)\"/><path d=\"M24 77v-6.5a3 3 0 0 1 6 0V77Z\" fill=\"#bcd9ff\"/><path d=\"M62 77v-6.5a3 3 0 0 1 6 0V77Z\" fill=\"#bcd9ff\"/></g><path d=\"M30.5 49C31.8 41 37.5 34.5 45 33.2\" stroke=\"#fff\" stroke-opacity=\".45\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>",
    "cls": null
@@ -59,7 +59,7 @@
    "id": "devcore",
    "name": "Dev Core",
    "i18n": "devCoreApp",
-   "url": "",
+   "url": "https://dev.core.kz.ci",
    "img": "/assets/img/img-8b030e0d90a5.png",
    "svg": null,
    "cls": null

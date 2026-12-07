@@ -76,15 +76,33 @@ function route() {
   const isUtil = UTIL_VIEWS.has(id);
 
   if (id === 'visual') {
+    const extOrigin = String(
+      window.CORE_SEARCH_ORIGIN ||
+        (typeof CORE_SEARCH_ORIGIN !== 'undefined' ? CORE_SEARCH_ORIGIN : 'https://search.core.kz.ci'),
+    ).replace(/\/+$/, '');
     const q = params.get('q') || '';
-    const p = new URLSearchParams();
-    if (q) p.set('q', q);
-    p.set('tab', 'visual');
-    CoreRoute.replace('#/search?' + p);
+    location.replace(extOrigin + '/visual/' + (q ? '?q=' + encodeURIComponent(q) : ''));
     return;
   }
 
-  if (search && !CoreSearch.gateRoute(params)) return;
+  if (
+    search ||
+    id === 'ai' ||
+    id === 'research' ||
+    id === 'trace' ||
+    id === 'read' ||
+    id === 'safesearch' ||
+    id === 'favorites'
+  ) {
+    const extOrigin = String(
+      window.CORE_SEARCH_ORIGIN ||
+        (typeof CORE_SEARCH_ORIGIN !== 'undefined' ? CORE_SEARCH_ORIGIN : 'https://search.core.kz.ci'),
+    ).replace(/\/+$/, '');
+    const qs = params.toString();
+    if (search && !qs) location.replace(extOrigin + '/');
+    else location.replace(extOrigin + '/' + id + '/' + (qs ? '?' + qs : ''));
+    return;
+  }
   if (id !== 'visual') Visual11.leave(id);
   if (id !== 'weather') CoreWeather.cancel();
   if (id !== 'read') Reader11.cancel();
@@ -129,6 +147,7 @@ function route() {
   document.body.classList.toggle('learn-on', id === 'learn');
   document.body.classList.toggle('updates-on', id === 'updates');
   document.body.classList.toggle('developers-on', id === 'developers');
+  document.body.classList.toggle('libraries-on', id === 'libraries');
   document.body.classList.toggle('privacy-on', id === 'privacy');
   document.body.classList.toggle('choices-on', id === 'choices');
   document.body.classList.toggle('contact-on', id === 'contact');
@@ -147,6 +166,7 @@ function route() {
       'learn',
       'updates',
       'developers',
+      'libraries',
       'privacy',
       'choices',
       'contact',
@@ -226,8 +246,25 @@ document.addEventListener('click', (e) => {
     e.defaultPrevented
   )
     return;
+  const h = String(a.dataset.route || a.getAttribute('href') || '');
+  /* In Core Main, any link targeting Search, AI, Visual, or Research opens on Core Search */
+  const extOrigin = String(
+    window.CORE_SEARCH_ORIGIN ||
+      (typeof CORE_SEARCH_ORIGIN !== 'undefined' ? CORE_SEARCH_ORIGIN : 'https://search.core.kz.ci'),
+  ).replace(/\/+$/, '');
+  if (/^#\/(?:search|ai|deep|visual|research|trace)(?:[/?]|$)/.test(h)) {
+    e.preventDefault();
+    const qIdx = h.indexOf('?');
+    const seg = (qIdx < 0 ? h.slice(2) : h.slice(2, qIdx)).replace(/^deep$/, 'ai').replace(/\/+$/, '');
+    const qs = qIdx < 0 ? '' : h.slice(qIdx);
+    if (seg === 'search' && !qs) {
+      location.href = extOrigin + '/';
+    } else {
+      location.href = extOrigin + '/' + seg + '/' + qs;
+    }
+    return;
+  }
   e.preventDefault();
-  const h = a.dataset.route || a.getAttribute('href');
   if (CoreRoute.hash === h) route();
   else CoreRoute.hash = h;
 });

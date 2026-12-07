@@ -44,6 +44,7 @@ const T_EN = {
   footDiscover: 'Discover Core',
   footDevelopers: 'Developers',
   footDevelopersPage: 'Developer hub',
+  footLibraries: 'Library integration',
   footDevCore: 'DevCore',
   footPrivacyChoices: 'Privacy choices',
   footContactCore: 'Contact Core',

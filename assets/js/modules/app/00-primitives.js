@@ -3,7 +3,8 @@ const $ = (s) => document.querySelector(s),
   $$ = (s) => document.querySelectorAll(s);
 
 /* ===== SETTINGS YOU CAN EDIT ===== */
-const SEARCH_URL = ''; // results page, e.g. 'search.html?q='
+const CORE_SEARCH_ORIGIN = 'https://search.core.kz.ci'; // External Core Search domain
+const SEARCH_URL = CORE_SEARCH_ORIGIN + '/search/?q='; // results page on Core Search
 const ACCOUNT_SVG =
   '<svg class="core-glyph" viewBox="0 0 96 96" fill="none" aria-hidden="true"><defs><linearGradient id="acc-f-__U__" x1="9" y1="20" x2="75" y2="74" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6fb1ff"/><stop offset=".5" stop-color="#1a79f8"/><stop offset="1" stop-color="#0b55c9"/></linearGradient><linearGradient id="acc-o-__U__" x1="48" y1="34" x2="66" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f26d14"/></linearGradient><linearGradient id="acc-t-__U__" x1="55" y1="52" x2="83" y2="82" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5fe0d8"/><stop offset="1" stop-color="#0a8a84"/></linearGradient><filter id="acc-s-__U__" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2"/><feOffset dy="2.2" result="o"/><feColorMatrix in="o" type="matrix" values="0 0 0 0 .04  0 0 0 0 .18  0 0 0 0 .5  0 0 0 .30 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#acc-s-__U__)"><rect x="9" y="20" width="66" height="54" rx="13" fill="url(#acc-f-__U__)"/></g><path d="M17.5 32c1.6-4.6 5.6-8 10.5-9" stroke="#fff" stroke-opacity=".42" stroke-width="3" stroke-linecap="round"/><circle cx="29" cy="39.5" r="8.5" fill="#fff" fill-opacity=".97"/><path d="M15.5 64c0-7.6 6-12.5 13.5-12.5s13.5 4.9 13.5 12.5z" fill="#fff" fill-opacity=".97"/><rect x="48" y="34" width="18" height="6" rx="3" fill="url(#acc-o-__U__)"/><rect x="48" y="46" width="12" height="6" rx="3" fill="#fff" fill-opacity=".72"/><g filter="url(#acc-s-__U__)"><circle cx="69" cy="67" r="17" fill="url(#acc-t-__U__)" stroke="#fff" stroke-width="3"/></g><path d="M61 67H77M69 59V75" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>';
 const CORE_C_IMG = '/assets/img/img-b35110f43d5e.png';
@@ -23,15 +24,15 @@ const APPS = [
     id: 'search',
     n: 'Search Core',
     i18n: 'searchCoreApp',
-    url: '',
+    url: CORE_SEARCH_ORIGIN + '/',
     img: CORE_C_IMG,
     cls: 'is-white',
   },
-  { id: 'islam', n: 'Islamic Search', i18n: 'islamic', url: '#/search?tab=islam', svg: ISLAM_SVG },
+  { id: 'islam', n: 'Islamic Search', i18n: 'islamic', url: CORE_SEARCH_ORIGIN + '/search/?tab=islam', svg: ISLAM_SVG },
   { id: 'weather', n: 'Core Weather', i18n: 'weatherApp', url: '#/weather', img: WEATHER_IMG },
   { id: 'maps', n: 'Core Maps', i18n: 'mapsApp', url: '', svg: MAPS_SVG },
   { id: 'news', n: 'Core News', i18n: 'newsApp', url: '', svg: NEWS_SVG },
-  { id: 'devcore', n: 'Dev Core', i18n: 'devCoreApp', url: '', img: DEVCORE_IMG },
+  { id: 'devcore', n: 'Dev Core', i18n: 'devCoreApp', url: 'https://dev.core.kz.ci', img: DEVCORE_IMG },
   { id: 'translate', n: 'Translate', i18n: 'translateApp', url: '', svg: TRANSLATE_SVG },
 ];
 const PHOTOS = [

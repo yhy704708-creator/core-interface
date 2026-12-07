@@ -42,7 +42,7 @@ const appEl = (a) => {
   e.className = 'app' + (a.cls ? ' ' + a.cls : '') + (acct ? ' is-signed' : '');
   if (url) {
     e.href = url;
-    if (!url.startsWith('#') && a.id !== 'account') {
+    if (!url.startsWith('#') && !a.sameTab && a.id !== 'account' && a.id !== 'search' && a.id !== 'islam') {
       e.target = '_blank';
       e.rel = 'noopener noreferrer';
     }

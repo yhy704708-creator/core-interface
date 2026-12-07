@@ -111,7 +111,13 @@ pMain.addEventListener('click', (e) => {
 });
 panel.addEventListener('mousedown', (e) => e.preventDefault());
 
-/* Ordinary search waits for its single result packet; the separate lens opens research. */
+/* In Core Main, search/AI/visual actions redirect cleanly to the external Core Search domain. */
+function resolveExternalSearchOrigin() {
+  return String(
+    window.CORE_SEARCH_ORIGIN ||
+      (typeof CORE_SEARCH_ORIGIN !== 'undefined' ? CORE_SEARCH_ORIGIN : 'https://search.core.kz.ci'),
+  ).replace(/\/+$/, '');
+}
 function go(kind, q) {
   q = (q || '').trim();
   if (kind !== 'deep' && !q && !attached) return;
@@ -121,10 +127,12 @@ function go(kind, q) {
   }
   input.blur();
   setSM(false);
+  const origin = resolveExternalSearchOrigin();
   if (kind === 'deep') {
-    CoreSearch.cancel();
-    CoreRoute.hash = '#/ai' + (q ? '?q=' + encodeURIComponent(q) : '?mode=deep');
-  } else void CoreSearch.submit(q);
+    location.href = origin + '/ai/' + (q ? '?q=' + encodeURIComponent(q) : '?mode=deep');
+  } else {
+    location.href = origin + '/search/?q=' + encodeURIComponent(q);
+  }
 }
 $('#form').onsubmit = (e) => {
   e.preventDefault();
@@ -146,8 +154,12 @@ $('#lform').onsubmit = (e) => {
 $('#goBtn').addEventListener('pointerdown', (e) => e.preventDefault());
 $('#deepBtn').addEventListener('pointerdown', (e) => e.preventDefault());
 
-/* ===== image: attach + type beside it ===== */
+/* ===== image: open Visual Search on external Core Search ===== */
 $('#imgBtn').addEventListener('pointerdown', (e) => e.preventDefault());
-$('#imgBtn').onclick = () => Visual11.go(input.value);
+$('#imgBtn').onclick = () => {
+  const q = String(input.value || '').trim().slice(0, 4000);
+  const origin = resolveExternalSearchOrigin();
+  location.href = origin + '/visual/' + (q ? '?q=' + encodeURIComponent(q) : '');
+};
 
 /* ===== voice: floating window, hold the button to talk ===== */

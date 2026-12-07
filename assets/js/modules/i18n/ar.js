@@ -44,6 +44,7 @@ const T_AR = {
   footDiscover: 'اكتشف Core',
   footDevelopers: 'المطورين',
   footDevelopersPage: 'صفحة المطورين',
+  footLibraries: 'دمج المكتبات',
   footDevCore: 'DevCore',
   footPrivacyChoices: 'خيارات الخصوصية',
   footContactCore: 'الاتصال بـ Core',

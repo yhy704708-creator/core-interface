@@ -115,6 +115,7 @@
   addEventListener('resize', fitLinks);
   addEventListener('load', fitLinks);
   addEventListener('core-corp-lang', () => requestAnimationFrame(fitLinks));
+  addEventListener('core-route-change', () => requestAnimationFrame(fitLinks));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLinks);
   fitLinks();
 

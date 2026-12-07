@@ -122,38 +122,6 @@ const ROUTES = {
     bodyClass: 'learn-on page-clean',
     activeMain: 'v-learn',
   },
-  research: {
-    path: '/research/',
-    title: 'Research & Science — Core',
-    description:
-      'Search published research, open-access papers and scientific sources without leaving Core.',
-    bodyClass: 'page-clean',
-    activeMain: 'v-research',
-  },
-  search: {
-    path: '/search/',
-    title: 'Search — Core',
-    description:
-      'Search the web, images, videos, audio and categories from a single Core search box.',
-    bodyClass: 'sr-on',
-    activeMain: 'v-search',
-  },
-  trace: {
-    path: '/trace/',
-    title: 'Core Trace — Core',
-    description:
-      'Core Trace shows every request Core makes, live: the route, the service, the proxy, the timing and the result.',
-    bodyClass: 'trace-on',
-    activeMain: null,
-  },
-  ai: {
-    path: '/ai/',
-    title: 'Core AI — Core',
-    description:
-      'A focused Core AI desk: ask, follow up, attach files and keep every conversation in one place.',
-    bodyClass: 'with-ai',
-    activeMain: null,
-  },
   weather: {
     path: '/weather/',
     title: 'Core Weather — Core',
@@ -162,47 +130,20 @@ const ROUTES = {
     bodyClass: 'wx-on',
     activeMain: 'v-weather',
   },
-  visual: {
-    path: '/visual/',
-    canonical: '/search/?tab=visual',
-    title: 'Visual search — Core',
-    description:
-      'Search with an image: upload or capture a picture and let Core find what it shows.',
-    bodyClass: 'sr-on sr-context',
-    activeMain: 'v-visual',
-    noindex: true,
-  },
-  read: {
-    path: '/read/',
-    title: 'Reader — Core',
-    description:
-      'Read any page in a calm, distraction-free view with a local summary and a word-by-word breakdown.',
-    bodyClass: 'rd-on',
-    activeMain: 'v-read',
-  },
   account: {
     path: '/account/',
     title: 'Core Account — Core',
     description:
-      'Manage your Core Account, switch signed-in accounts, and control history, favorites, SafeSearch and preferences.',
+      'Manage your Core Account, switch signed-in accounts, and control history and preferences.',
     bodyClass: 'util-on',
     activeMain: null,
     noindex: true,
   },
   settings: {
     path: '/settings/',
-    title: 'Search Settings — Core',
+    title: 'Settings — Core',
     description:
-      'Privacy, safety, SafeSearch, dark theme, language and search personalization settings for Core.',
-    bodyClass: 'util-on',
-    activeMain: null,
-    noindex: true,
-  },
-  safesearch: {
-    path: '/safesearch/',
-    title: 'SafeSearch — Core',
-    description:
-      'Control how Core SafeSearch filters or blurs explicit content in search results.',
+      'Appearance, dark theme, language and account settings for Core.',
     bodyClass: 'util-on',
     activeMain: null,
     noindex: true,
@@ -219,16 +160,7 @@ const ROUTES = {
   history: {
     path: '/history/',
     title: 'Search History — Core',
-    description: 'Review, search, sync or delete your Core search history.',
-    bodyClass: 'util-on',
-    activeMain: null,
-    noindex: true,
-  },
-  favorites: {
-    path: '/favorites/',
-    title: 'Favorites — Core',
-    description:
-      'Access web pages, images, videos, Quran verses and papers saved to your Core Favorites.',
+    description: 'Review, search, sync or manage your Core search history.',
     bodyClass: 'util-on',
     activeMain: null,
     noindex: true,
@@ -473,8 +405,20 @@ function main() {
   // Write standalone 404.html
   fs.writeFileSync(path.join(ROOT, '404.html'), buildStandalone404());
 
-  // Remove any obsolete soon/ or terms-contact/ directories if present
-  for (const deadDir of ['soon', 'terms-contact', 'about-core']) {
+  // Remove obsolete or search-only static directories so Cloudflare _redirects 301s them cleanly to search.core.kz.ci
+  for (const deadDir of [
+    'soon',
+    'terms-contact',
+    'about-core',
+    'search',
+    'ai',
+    'research',
+    'trace',
+    'visual',
+    'read',
+    'safesearch',
+    'favorites',
+  ]) {
     const p = path.join(ROOT, deadDir);
     if (fs.existsSync(p)) fs.rmSync(p, { recursive: true, force: true });
   }

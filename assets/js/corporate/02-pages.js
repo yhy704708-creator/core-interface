@@ -447,23 +447,96 @@
       '.cp-closing .cp-light': 'Visit DevCore ↗',
       '.cp-closing .cp-outline-light': 'Explore applications ←',
     },
+    libraries: {
+      '.ch-page-name': 'Library Integration',
+      '.ch-links a': ['Overview', 'Libraries', 'Install', 'Back & Updates'],
+      '.ch-cta': 'Contact us',
+      '.ch-burger-text': 'Menu',
+      '.ch-drawer-title': 'Menu',
+      '.ch-drawer-links b': ['Overview', 'Libraries', 'Install', 'Back & Updates'],
+      '.cp-eyebrow': '<span></span> CORE <i>/</i> LIBRARIES <i>/</i> <bdi>Integration</bdi>',
+      '.cp-dev-hero h1': 'Core libraries,<br><em>ready to embed in your site.</em>',
+      '.cp-dev-hero .cp-lead':
+        'Add one script line to bring the Core experience to your visitors: the apps launcher, instant search across products, and a back button that behaves cleanly — no rebuilds and no copied markup.',
+      '.cp-dev-hero .cp-primary': 'Try the launcher live <span>↗</span>',
+      '.cp-dev-hero .cp-ghost': 'Installation guide <span>↓</span>',
+      '.cp-kicker': [
+        '01 · Available libraries',
+        '02 · Installation',
+        '03 · Behaviour & updates',
+        'Live demo',
+      ],
+      '#cp-libraries h2': 'One library live today,<br>more on the way.',
+      '#cp-libraries .cp-section-head>p':
+        'We start with the Core Apps Launcher — the only library published for embedding today. Upcoming libraries are listed transparently as planned.',
+      '.cp-tool-head span': ['Library', 'Status', 'What it does'],
+      '.cp-tool-row:not(.cp-tool-head) > span': [
+        'Apps Launcher',
+        'Translation Library',
+        'Weather Library',
+      ],
+      '.cp-lib-badge': ['Available now', 'Coming soon', 'Coming soon'],
+      '.cp-tool-row:not(.cp-tool-head) p': [
+        'Opens the Core launcher overlay inside your site: every app, instant search, and a clean back-button close. The app catalog updates automatically from Core.',
+        'Instant in-browser translation invoked from any website with a single line. Not yet released.',
+        'Interactive weather forecasts and radar embedded with the same single-line simplicity. Not yet released.',
+      ],
+      '#cp-install h2': 'Three steps,<br>one script tag.',
+      '#cp-install .cp-section-head>p':
+        'No bundlers or API keys required: include the script, add the attribute to any button in your UI, or trigger it from JavaScript whenever you want.',
+      '.cp-lib-step h3': [
+        'Include the library script',
+        'Attach the trigger attribute',
+        'Or call it from your code',
+      ],
+      '.cp-lib-step p': [
+        'Place this tag right before <code>&lt;/body&gt;</code> so it loads asynchronously without blocking your page.',
+        'Any element with <code>data-core-launcher</code> opens the launcher on click while keeping 100% of your own button styling.',
+        'If you already have a custom menu or shortcut, invoke the global API directly from JavaScript.',
+      ],
+      '[data-copy-code]': ['Copy', 'Copy', 'Copy'],
+      '.cp-lib-step:nth-of-type(2) .cp-code code':
+        '&lt;<span class="t">button</span> <span class="a">type</span>=<span class="s">"button"</span> <span class="a">data-core-launcher</span>&gt;Core Apps&lt;/<span class="t">button</span>&gt;',
+      '#cp-back h2': 'Built to blend<br>quietly into your site.',
+      '#cp-back .cp-section-head>p':
+        'The launcher respects browser history and your visitors’ privacy while keeping the Core apps list up to date automatically.',
+      '.cp-lib-card h3': [
+        'Back returns to your page — never away from it',
+        'New Core apps appear automatically',
+      ],
+      '.cp-lib-card p': [
+        'Opening the launcher pushes a single history state. Pressing Back closes the overlay and stays on your page; closing it via the X button cleans up that history entry automatically.',
+        'The app list is fetched directly from Core when opened, so whenever a new product launches on Core it appears on your site without touching your code.',
+      ],
+      '.cp-lib-note b': 'Good to know for developers',
+      '.cp-lib-note p':
+        'The library never reads or writes your site’s storage or cookies and requires no API keys. It fetches the public Core apps feed and caches it in session memory for five minutes.',
+      '.cp-closing h2': 'Ready to try it?',
+      '.cp-closing>p:not(.cp-kicker)':
+        'Click below to open the exact same Core Launcher library running live on this page.',
+      '.cp-closing .cp-light': 'Open Launcher now <span>↗</span>',
+      '.cp-closing .cp-outline-light': 'Developers hub <span>→</span>',
+    },
   };
   const originalNodes = new WeakMap();
-  roots.forEach((root) => {
-    const page =
-      root.id === 'cpApps'
-        ? 'apps'
-        : root.id === 'cpLearn'
-          ? 'learn'
-          : root.id === 'cpUpdates'
-            ? 'updates'
-            : root.id === 'cpPrivacy'
-              ? 'privacy'
-              : root.id === 'cpChoices'
-                ? 'choices'
-                : root.id === 'cpContact'
-                  ? 'contact'
+  const resolvePageKey = (root) =>
+    root.id === 'cpApps'
+      ? 'apps'
+      : root.id === 'cpLearn'
+        ? 'learn'
+        : root.id === 'cpUpdates'
+          ? 'updates'
+          : root.id === 'cpPrivacy'
+            ? 'privacy'
+            : root.id === 'cpChoices'
+              ? 'choices'
+              : root.id === 'cpContact'
+                ? 'contact'
+                : root.id === 'cpLibraries'
+                  ? 'libraries'
                   : 'developers';
+  roots.forEach((root) => {
+    const page = resolvePageKey(root);
     const dict = EN[page] || {};
     const saved = [];
     Object.keys(dict).forEach((selector) =>
@@ -480,20 +553,7 @@
       localStorage.setItem('core:corporate:lang', code);
     } catch (e) {}
     roots.forEach((root) => {
-      const page =
-        root.id === 'cpApps'
-          ? 'apps'
-          : root.id === 'cpLearn'
-            ? 'learn'
-            : root.id === 'cpUpdates'
-              ? 'updates'
-              : root.id === 'cpPrivacy'
-                ? 'privacy'
-                : root.id === 'cpChoices'
-                  ? 'choices'
-                  : root.id === 'cpContact'
-                    ? 'contact'
-                    : 'developers';
+      const page = resolvePageKey(root);
       if (page === 'privacy' || page === 'choices' || page === 'contact') return;
       root.dir = code === 'ar' ? 'rtl' : 'ltr';
       root.lang = code;
@@ -676,4 +736,38 @@
         render(button.dataset.filter);
       };
   }
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-copy-code]');
+    if (!btn) return;
+    const box = btn.closest('.cp-code-box');
+    const codeEl = box?.querySelector('pre code') || box?.querySelector('pre');
+    if (!codeEl) return;
+    const raw = codeEl.textContent || '';
+    const done = () => {
+      const en = (btn.closest('.cp')?.lang || corpLang) === 'en';
+      btn.textContent = en ? 'Copied ✓' : 'تم النسخ ✓';
+      btn.classList.add('is-copied');
+      clearTimeout(btn._copyTimer);
+      btn._copyTimer = setTimeout(() => {
+        const nowEn = (btn.closest('.cp')?.lang || corpLang) === 'en';
+        btn.textContent = nowEn ? 'Copy' : 'نسخ';
+        btn.classList.remove('is-copied');
+      }, 1800);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(raw).then(done).catch(() => {});
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = raw;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        done();
+      } catch (_) {}
+      ta.remove();
+    }
+  });
 })();
