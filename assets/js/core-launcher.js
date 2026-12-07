@@ -16,10 +16,14 @@
   var script = document.currentScript;
   var ORIGIN = 'https://core.kz.ci';
   try {
-    if (script && script.src) ORIGIN = new URL(script.src, location.href).origin;
+    if (script && script.src && /^https?:\/\//i.test(script.src)) {
+      var u = new URL(script.src);
+      if (u.hostname === 'core.kz.ci') ORIGIN = u.origin;
+    }
   } catch (e) {}
 
   var FEED = ORIGIN + '/assets/data/apps.json';
+  var LOCAL_FEED = '/assets/data/apps.json';
   var CACHE_KEY = 'core:launcher:apps';
   var CACHE_MS = 5 * 60 * 1000;
   var CSS_ID = 'core-launcher-css';
@@ -88,7 +92,15 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
-  var state = { open: false, apps: null, root: null, grid: null, note: null, input: null, pushed: false };
+  var state = {
+    open: false,
+    apps: null,
+    root: null,
+    grid: null,
+    note: null,
+    input: null,
+    pushed: false,
+  };
 
   function build() {
     var t = L();
@@ -101,12 +113,26 @@
       '<div class="cl-panel" role="document">' +
       '<div class="cl-bar">' +
       '<label class="cl-search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>' +
-      '<input type="search" autocomplete="off" aria-label="' + t.search + '" placeholder="' + t.search + '"></label>' +
-      '<button class="cl-close" type="button" aria-label="' + t.close + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+      '<input type="search" autocomplete="off" aria-label="' +
+      t.search +
+      '" placeholder="' +
+      t.search +
+      '"></label>' +
+      '<button class="cl-close" type="button" aria-label="' +
+      t.close +
+      '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
       '</div>' +
       '<div class="cl-grid" role="list"></div>' +
       '<div class="cl-note" hidden></div>' +
-      '<div class="cl-foot"><a href="' + ORIGIN + '/apps/">' + t.apps + '</a><a href="' + ORIGIN + '/about/">' + t.about + '</a></div>' +
+      '<div class="cl-foot"><a href="' +
+      ORIGIN +
+      '/apps/">' +
+      t.apps +
+      '</a><a href="' +
+      ORIGIN +
+      '/about/">' +
+      t.about +
+      '</a></div>' +
       '</div>';
     root.addEventListener('click', function (e) {
       if (e.target === root) close();
@@ -137,9 +163,13 @@
     el.setAttribute('data-name', (a.name || '').toLowerCase());
     var t = document.createElement('span');
     t.className = 'cl-tile';
-    if (a.img) {
+    var imSrc = a.img;
+    if (imSrc) {
       var im = document.createElement('img');
-      im.src = a.img.indexOf('http') === 0 ? a.img : ORIGIN + a.img;
+      im.src = imSrc.indexOf('http') === 0 ? imSrc : imSrc;
+      im.onerror = function () {
+        if (imSrc.indexOf('http') !== 0 && im.src.indexOf(ORIGIN) !== 0) im.src = ORIGIN + imSrc;
+      };
       im.alt = '';
       im.loading = 'lazy';
       t.appendChild(im);
@@ -172,7 +202,9 @@
   function filter(q) {
     if (!state.grid) return;
     var t = L();
-    var term = String(q || '').trim().toLowerCase();
+    var term = String(q || '')
+      .trim()
+      .toLowerCase();
     var shown = 0;
     Array.prototype.forEach.call(state.grid.children, function (el) {
       var hit = !term || (el.getAttribute('data-name') || '').indexOf(term) !== -1;
@@ -204,6 +236,12 @@
         if (!r.ok) throw new Error('feed');
         return r.json();
       })
+      .catch(function () {
+        return fetch(LOCAL_FEED, { credentials: 'omit', cache: 'no-cache' }).then(function (r2) {
+          if (!r2.ok) throw new Error('feed');
+          return r2.json();
+        });
+      })
       .then(function (data) {
         if (!data || !data.apps) throw new Error('feed');
         state.apps = data.apps;
@@ -229,6 +267,19 @@
     if (state.open) return;
     ensureCss();
     if (!state.root) build();
+    else {
+      var t = L();
+      state.root.setAttribute('dir', isAr() ? 'rtl' : 'ltr');
+      if (state.input) {
+        state.input.placeholder = t.search;
+        state.input.setAttribute('aria-label', t.search);
+      }
+      var closeBtn = state.root.querySelector('.cl-close');
+      if (closeBtn) closeBtn.setAttribute('aria-label', t.close);
+      var footLinks = state.root.querySelectorAll('.cl-foot a');
+      if (footLinks[0]) footLinks[0].textContent = t.apps;
+      if (footLinks[1]) footLinks[1].textContent = t.about;
+    }
     state.open = true;
     state.root.classList.add('cl-on');
     document.documentElement.classList.add('cl-lock');
@@ -282,8 +333,18 @@
     });
   }
 
-  window.CoreLauncher = { open: open, close: close, toggle: function () { state.open ? close() : open(); }, mount: bind };
+  window.CoreLauncher = {
+    open: open,
+    close: close,
+    toggle: function () {
+      state.open ? close() : open();
+    },
+    mount: bind,
+  };
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { bind(); });
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', function () {
+      bind();
+    });
   else bind();
 })();

@@ -29,7 +29,7 @@ const APPS = [
     cls: 'is-white',
   },
   { id: 'islam', n: 'Islamic Search', i18n: 'islamic', url: CORE_SEARCH_ORIGIN + '/search/?tab=islam', svg: ISLAM_SVG },
-  { id: 'weather', n: 'Core Weather', i18n: 'weatherApp', url: '#/weather', img: WEATHER_IMG },
+  { id: 'weather', n: 'Core Weather', i18n: 'weatherApp', url: '', img: WEATHER_IMG },
   { id: 'maps', n: 'Core Maps', i18n: 'mapsApp', url: '', svg: MAPS_SVG },
   { id: 'news', n: 'Core News', i18n: 'newsApp', url: '', svg: NEWS_SVG },
   { id: 'devcore', n: 'Dev Core', i18n: 'devCoreApp', url: 'https://dev.core.kz.ci', img: DEVCORE_IMG },
