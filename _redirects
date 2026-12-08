@@ -14,6 +14,7 @@
 /ads                /ads/                                   301
 /brand              /brand/                                 301
 /learn              /learn/                                 301
+/weather            /weather/                               301
 /account            /account/                               301
 /settings           /settings/                              301
 /preferences        /preferences/                           301
@@ -37,5 +38,3 @@
 /safesearch/        https://search.core.kz.ci/safesearch/   301
 /favorites          https://search.core.kz.ci/favorites/    301
 /favorites/         https://search.core.kz.ci/favorites/    301
-/weather            https://search.core.kz.ci/weather/    301
-/weather/           https://search.core.kz.ci/weather/    301

@@ -6,6 +6,7 @@ const T_EN = {
   mapsApp: 'Core Maps',
   newsApp: 'Core News',
   devCoreApp: 'Dev Core',
+  streamApp: 'Core Stream',
   translateApp: 'Translate',
   signIn: 'Sign in',
   apps: 'Apps',

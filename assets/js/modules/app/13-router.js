@@ -15,6 +15,7 @@ const VIEWS = [
   'research',
   'search',
   'ai',
+  'weather',
   'visual',
   'read',
   'account',
@@ -103,6 +104,7 @@ function route() {
     return;
   }
   if (id !== 'visual') Visual11.leave(id);
+  if (id !== 'weather') CoreWeather.cancel();
   if (id !== 'read') Reader11.cancel();
   if (id !== 'research' && typeof Research11 !== 'undefined') Research11.cancel();
   AtlasDesk.close();
@@ -133,6 +135,7 @@ function route() {
     renderApps(true);
   }
 
+  document.body.classList.toggle('wx-on', id === 'weather');
   document.body.classList.toggle('rd-on', id === 'read');
   document.body.classList.toggle('sr-on', search);
   document.body.classList.toggle('sr-context', context);

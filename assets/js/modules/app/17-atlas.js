@@ -656,8 +656,7 @@ const Geo11 = (() => {
       store.set('core:area:choice:v10', 'ip');
       Region10.update();
       dispatchEvent(new Event('core-region'));
-      if ($('#v-weather') && !$('#v-weather').hidden && $('#wa-q') && !$('#wa-q').value.trim())
-        route();
+      if (!$('#v-weather').hidden && !$('#wa-q').value.trim()) route();
     }
   }
   return { start, fetchGeo, langFor };
@@ -831,11 +830,200 @@ const AtlasDesk = (() => {
   }
   return { cats, place, convert, close };
 })();
-const CoreWeather = {
-  open() {},
-  cancel() {},
-  bridge() {},
-};
+const CoreWeather = (() => {
+  'use strict';
+  const U = AtlasUI,
+    { I, L, E, btn } = U,
+    screen = $('#v-weather');
+  let packet = null,
+    nextPlace = null,
+    seq = 0,
+    ctrl = null,
+    options = [],
+    lastPlace = null,
+    requested = '';
+  const dir = () => (lang === 'ar' ? 'rtl' : 'ltr');
+  function load(place, query) {
+    if (!place) return;
+    Hub.dispose(packet);
+    seq++;
+    ctrl?.abort();
+    lastPlace = place;
+    $('#wa-choices').replaceChildren();
+    $('#wa-feedback').textContent = '';
+    $('#wa-q').value = place.name;
+    packet = Hub.newApp(query || place.name, place);
+    draw();
+  }
+  function bridge(p) {
+    if (!p) return;
+    nextPlace = p;
+    const h = '#/weather?city=' + encodeURIComponent(p.name);
+    if (CoreRoute.hash === h) route();
+    else CoreRoute.hash = h;
+  }
+  function cancel() {
+    seq++;
+    ctrl?.abort();
+    Hub.dispose(packet);
+    packet = null;
+    options = [];
+    requested = '';
+  }
+  function labels() {
+    screen.dir = dir();
+    $('#wa-back').innerHTML = I('arrow') + '<bdi>Core</bdi>';
+    $('#wa-back').setAttribute('aria-label', L('الرئيسية', 'Core home'));
+    $('#wa-brandmark').innerHTML =
+      '<img class="wx10icon" src="https://ik.imagekit.io/1lbs7ykk4/core_asset_29_RO1D4p6z5.webp" alt="">';
+    $('#wa-search-icon').innerHTML = I('search');
+    $('#wa-q').placeholder = L('ابحث عن مدينة أو عنوان', 'Search for a city or address');
+    $('#wa-q').setAttribute('aria-label', $('#wa-q').placeholder);
+    $('#wa-submit').textContent = L('بحث', 'Search');
+    $('#wa-locate').innerHTML = I('gps') + `<span>${E(L('موقعي', 'My location'))}</span>`;
+    $('#wa-note').textContent = L(
+      'التوقيت والوحدات كما يحددهما المصدر لكل مكان.',
+      'Times and units are shown for each location and source.',
+    );
+  }
+  function draw() {
+    if (screen.hidden) return;
+    const out = $('#wa-output');
+    if (!packet) {
+      U.apply(
+        out,
+        `<section class="wa-welcome"><div class="wa-land" aria-hidden="true"><i></i><i></i><i></i>${U.glyph('partly')}</div><div><h2>${E(L('الطقس في أيّ مدينة؟', 'Where would you like a forecast?'))}</h2><p>${E(L('اكتب اسم مكان أو اختر موقعك لعرض الطقس ساعة بساعة وتوقعات الأسبوع.', 'Choose a place for current conditions, the hourly outlook and the week ahead.'))}</p><div class="wa-presets">${[
+          ['القاهرة', 'Cairo'],
+          ['الرياض', 'Riyadh'],
+          ['لندن', 'London'],
+        ]
+          .map((n) => btn('preset', L(...n), 'loc', n[1]))
+          .join('')}</div></div></section>`,
+      );
+      return;
+    }
+    const z = packet.sections.get(packet.primary),
+      b = z?.box;
+    U.apply(
+      out,
+      `<div class="wa-current">${b?.type === 'weather' ? U.wxHero(b, true) : z?.state === 'loading' || !z ? `<div class="wa-wait"><h2>${E(packet.place?.name)}</h2>${U.loading()}</div>` : `<div class="wa-wait"><h2>${E(packet.place?.name)}</h2>${U.empty(packet, z)}</div>`}</div><div class="wa-stream">${U.stream(packet, [], true)}</div>`,
+    );
+  }
+  function open(params) {
+    labels();
+    document.title = CorePage.title('Core Weather');
+    const q = (params.get('city') || '').slice(0, 170),
+      pl =
+        nextPlace ||
+        Hub.namedCity(q, true) ||
+        (q && lastPlace?.name === q ? lastPlace : null) ||
+        (!q ? lastPlace || Hub.getPref() : null);
+    nextPlace = null;
+    $('#wa-feedback').textContent = '';
+    $('#wa-choices').replaceChildren();
+    if (pl) {
+      if (!packet || packet.place?.lat !== pl.lat || packet.place?.lon !== pl.lon) load(pl, q);
+      else draw();
+    } else if (q) {
+      if (requested !== q) {
+        requested = q;
+        $('#wa-q').value = q;
+        void lookup(q);
+      }
+      draw();
+    } else draw();
+  }
+  async function lookup(t) {
+    const cur = ++seq;
+    ctrl?.abort();
+    ctrl = new AbortController();
+    options = [];
+    $('#wa-feedback').textContent = L('جارٍ البحث عن المكان…', 'Finding places…');
+    $('#wa-choices').replaceChildren();
+    try {
+      const a = await Hub.findPlaces(t, ctrl.signal);
+      if (cur !== seq || screen.hidden) return;
+      if (a.length === 1) {
+        load(a[0]);
+        return;
+      }
+      options = a;
+      $('#wa-feedback').textContent = a.length
+        ? L('اختر المكان:', 'Choose a place:')
+        : L('لا توجد أماكن مطابقة. جرّب مدينة قريبة.', 'No matching places. Try a nearby city.');
+      $('#wa-choices').innerHTML = a
+        .map((p, i) => btn('pick', Hub.placeName(p), 'loc', String(i)))
+        .join('');
+    } catch {
+      if (cur === seq)
+        $('#wa-feedback').textContent = L(
+          'تعذّر جلب الأماكن. أعد المحاولة.',
+          'Could not load places. Try again.',
+        );
+    }
+  }
+  async function gps() {
+    const cur = ++seq;
+    ctrl?.abort();
+    ctrl = new AbortController();
+    $('#wa-feedback').textContent = L('بانتظار إذن الموقع…', 'Waiting for location permission…');
+    try {
+      const p = await Hub.locate(ctrl.signal);
+      if (cur === seq && !screen.hidden) load(p);
+    } catch (e) {
+      if (cur === seq)
+        $('#wa-feedback').textContent =
+          e.code === 1
+            ? L(
+                'لم يُمنح إذن الموقع. اكتب اسم مدينة بدلًا منه.',
+                'Location access was not granted. Enter a city instead.',
+              )
+            : L(
+                'تعذّر تحديد موقعك. جرّب البحث باسم المكان.',
+                'Could not locate this device. Search by city instead.',
+              );
+    }
+  }
+  $('#wa-form').onsubmit = (e) => {
+    e.preventDefault();
+    const t = $('#wa-q').value.trim();
+    if (t) void lookup(t);
+  };
+  $('#wa-q').oninput = () => {
+    seq++;
+    ctrl?.abort();
+    $('#wa-feedback').textContent = '';
+    $('#wa-choices').replaceChildren();
+  };
+  $('#wa-locate').onclick = gps;
+  screen.onclick = (e) => {
+    const b = e.target.closest('[data-at]');
+    if (!b) return;
+    const k = b.dataset.key;
+    switch (b.dataset.at) {
+      case 'pick':
+        load(options[Number(k)]);
+        break;
+      case 'preset':
+        load(Hub.namedCity(k, true));
+        break;
+      case 'retry':
+        if (packet) Hub.fetchSection(packet, k, true).catch(() => {});
+        break;
+      case 'place':
+        AtlasDesk.place((p) => load(p));
+        break;
+      case 'moreRows':
+        packet.folds[k] = (packet.folds[k] || 8) + 12;
+        draw();
+        break;
+    }
+  };
+  Hub.on((p) => {
+    if (p === packet) draw();
+  });
+  return { open, cancel, bridge };
+})();
 
 /* Core Search: progressive real results, no automatically generated answer in All. */
 /* CORE IMAGE • public, keyless, direct browser adapters. Never relay upload bytes, bypass

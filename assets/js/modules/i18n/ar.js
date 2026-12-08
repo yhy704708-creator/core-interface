@@ -6,6 +6,7 @@ const T_AR = {
   mapsApp: 'خرائط Core',
   newsApp: 'أخبار Core',
   devCoreApp: 'Dev Core',
+  streamApp: 'Core Stream',
   translateApp: 'الترجمة',
   signIn: 'تسجيل الدخول',
   apps: 'التطبيقات',

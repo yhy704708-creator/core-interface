@@ -122,6 +122,14 @@ const ROUTES = {
     bodyClass: 'learn-on page-clean',
     activeMain: 'v-learn',
   },
+  weather: {
+    path: '/weather/',
+    title: 'Core Weather — Core',
+    description:
+      'Core Weather gives the forecast for your city with the details that matter, and no account needed.',
+    bodyClass: 'wx-on',
+    activeMain: 'v-weather',
+  },
   account: {
     path: '/account/',
     title: 'Core Account — Core',
@@ -408,7 +416,6 @@ function main() {
     'trace',
     'visual',
     'read',
-    'weather',
     'safesearch',
     'favorites',
   ]) {
