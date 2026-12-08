@@ -189,6 +189,12 @@
     const list = readAccounts();
     const target = list.find((a) => a.id === accountId);
     if (!target) return false;
+    if (!target.token) {
+      // No token for this account any more: sign it back in instead of a
+      // silent no-op, then it comes back with its own history.
+      void startLogin();
+      return false;
+    }
     target.lastActiveAt = Date.now();
     writeAccounts(list);
     localStorage.setItem(ACTIVE_ID_KEY, target.id);
@@ -246,7 +252,19 @@
         headers: { Authorization: 'Bearer ' + acct.token },
       });
       if (res.status === 401 || res.status === 403) {
-        await removeAccount(acct.id, { serverLogout: false });
+        // An account is never dropped on its own. Keep it on the device and
+        // mark it as needing a fresh sign in, so two accounts stay two.
+        const list = readAccounts();
+        const row = list.find((a) => a.id === acct.id);
+        if (row) {
+          row.needsAuth = true;
+          row.token = '';
+          writeAccounts(list);
+        }
+        if ((localStorage.getItem(ACTIVE_ID_KEY) || '') === acct.id) {
+          localStorage.removeItem(TOKEN_KEY);
+        }
+        emitAuthChange();
         return;
       }
       const data = await res.json().catch(() => null);
@@ -299,8 +317,9 @@
       const res = await fetch(getEngineBase() + '/v1/auth/core-account/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        // Adding an account has to show Core Account, so it never runs silent.
-        body: JSON.stringify({ next: nextPath, prompt: addAccount ? '' : 'none' }),
+        // A pressed button always shows Core Account: sign in or create an
+        // account, then come back. Only the automatic check runs silent.
+        body: JSON.stringify({ next: nextPath, prompt: '' }),
       });
       const data = await res.json().catch(() => null);
       if (res.ok && data && data.url) {
@@ -545,6 +564,7 @@
   /* --- 6. Flagship Google Material You Account Sheet (Popover on Desktop, Sheet on Mobile) --- */
   let accountSheetEl = null;
   let switcherExpanded = false;
+  let switcherTouched = false;
   let manageMode = false;
   let sheetOpenedFromRoute = false;
 
@@ -623,6 +643,8 @@
     const active = getActiveAccount();
     const all = readAccounts();
     const others = active ? all.filter((a) => a.id !== active.id) : [];
+    // More than one account on the device: show them all without a press.
+    if (!switcherTouched && others.length) switcherExpanded = true;
     const histSaving = window.CoreSearchHistory?.isSavingEnabled?.() !== false;
     const favCount = window.CoreFavorites?.list?.()?.length || 0;
     const safeMode = window.CoreSafeSearch?.getMode?.() || 'filter';
@@ -790,6 +812,7 @@
     const tog = accountSheetEl.querySelector('[data-toggle-switcher]');
     if (tog)
       tog.onclick = () => {
+        switcherTouched = true;
         switcherExpanded = !switcherExpanded;
         renderAccountSheet();
       };
