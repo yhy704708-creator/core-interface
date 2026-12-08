@@ -299,12 +299,20 @@
       const res = await fetch(getEngineBase() + '/v1/auth/core-account/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ next: nextPath, prompt: 'none' }),
+        // Adding an account has to show Core Account, so it never runs silent.
+        body: JSON.stringify({ next: nextPath, prompt: addAccount ? '' : 'none' }),
       });
       const data = await res.json().catch(() => null);
       if (res.ok && data && data.url) {
         if (addAccount) {
-          location.href = ACCOUNT_URL + '?next=' + encodeURIComponent(data.url);
+          // Core Account doc: /#/accounts?next=/oauth/authorize?...  -> after the
+          // new account is added it returns straight to this app with a code.
+          let next = data.url;
+          try {
+            const u = new URL(next);
+            next = u.pathname + u.search;
+          } catch {}
+          location.href = ACCOUNT_URL + '?next=' + encodeURIComponent(next);
           return;
         }
         location.href = data.url;
